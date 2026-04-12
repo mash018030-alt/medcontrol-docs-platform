@@ -7,7 +7,7 @@ import DocsBackLink from './DocsBackLink'
 
 function slugFromPathname(pathname) {
   const s = pathname.replace(/^\//, '').replace(/\/$/, '')
-  if (s === 'search' || s === 'documentation') return ''
+  if (s === 'search' || s === 'documentation' || s.startsWith('documentation/') || s === 'scenarios') return ''
   return s
 }
 

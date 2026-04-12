@@ -22,7 +22,7 @@ export const DOCS_ARTICLE_VERSION_HISTORY_BY_SLUG = {}
  * @type {Record<string, Set<string>>}
  */
 const ARTICLE_PATHS_BY_SNAPSHOT_VERSION = {
-  '1.17': new Set(['0_docs/1_obshee/articles/01_avtorizaciya_v_arm']),
+  '1.17': new Set(['0_docs/0_Cloud/1_obshee/articles/01_avtorizaciya_v_arm']),
 }
 
 /** Сегмент URL для снимков документации (cloud | mobile). Сейчас архив только Cloud. */

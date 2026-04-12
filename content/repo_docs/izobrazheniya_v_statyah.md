@@ -33,7 +33,7 @@
 Обычный скриншот блока интерфейса:
 
 ```markdown
-![Краткое описание того, что на скрине](/content/0_docs/1_obshee/images/05_seriya_osmotrov/01_primer.png)
+![Краткое описание того, что на скрине](/content/0_docs/0_Cloud/1_obshee/images/05_seriya_osmotrov/01_primer.png)
 ```
 
 - **Атрибут alt** обязателен по смыслу: что показано и зачем (для доступности и поиска).

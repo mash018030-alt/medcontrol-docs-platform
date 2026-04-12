@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { docsMarkdownRehypePlugins } from '../docsMarkdownRehypePlugins'
 import { flatArticles, navTree } from '../data/nav'
-import { articlePathRedirects } from '../data/articlePathRedirects'
+import { resolveArticleSlugRedirect } from '../data/articlePathRedirects'
 import { buildSectionBundlePrintUrl, runArticlePdfExport, runPdfFromPrintUrl } from '../utils/runArticlePdfExport'
 import { getDashboardSectionMeta } from '../data/docsDashboardSections'
 import Toc from './Toc'
@@ -43,7 +43,7 @@ import LightboxCloseButton from './LightboxCloseButton'
 import { createHeadingSlugAllocator } from '../utils/headingSlug'
 import { buildMarkdownHeadingComponents } from '../utils/buildMarkdownHeadingComponents'
 
-/** Ссылки на статьи (/0_docs/1_obshee/…) — через Link, чтобы работала клиентская навигация и deep link. */
+/** Ссылки на статьи (/0_docs/0_Cloud/1_obshee/…) — через Link, чтобы работала клиентская навигация и deep link. */
 function isInternalDocsPath(href) {
   if (href == null || typeof href !== 'string') return false
   if (!href.startsWith('/') || href.startsWith('//')) return false
@@ -516,8 +516,9 @@ export default function Article() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const isMcPdf = searchParams.get('mc_pdf') === '1'
-  const rawSlug = location.pathname.replace(/^\//, '').replace(/\/$/, '') || '0_docs/4_medadmin/articles/00_main'
-  const redirectTarget = articlePathRedirects[rawSlug]
+  const rawSlug =
+    location.pathname.replace(/^\//, '').replace(/\/$/, '') || '0_docs/0_Cloud/4_medadmin/articles/00_main'
+  const redirectTarget = resolveArticleSlugRedirect(rawSlug)
   if (redirectTarget) {
     return <Navigate to={{ pathname: `/${redirectTarget}`, search: location.search }} replace />
   }

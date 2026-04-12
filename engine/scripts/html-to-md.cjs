@@ -7,6 +7,7 @@
  *   node scripts/html-to-md.cjs admin      — раздел «Admin» (2. Администрирование)
  *   node scripts/html-to-md.cjs obshee    — раздел «Общее» (1. Общее. MC Cloud), без титула/содержания/аннотации/рекомендации
  *   node scripts/html-to-md.cjs medkabinet — раздел «Медкабинет» (источник: public/content/references/manuals/medkabinet-extract)
+ *   node scripts/html-to-md.cjs moblie   — MC Mobile «Работа с ПАК» (источник: content/references/manuals/Moblie/extract)
  *
  * Исходники HTML лежат в content/references/ (корень репозитория).
  */
@@ -22,6 +23,7 @@ const arg = process.argv[2]
 const isAdmin = arg === 'admin'
 const isObshee = arg === 'obshee'
 const isMedkabinet = arg === 'medkabinet'
+const isMoblie = arg === 'moblie' || arg === 'mobile'
 
 const config = isAdmin
   ? {
@@ -53,6 +55,16 @@ const config = isAdmin
       TITLE: 'Медкабинет',
       SKIP_UNTIL: null,
     }
+  : isMoblie
+  ? {
+      INPUT_HTML: path.join(REF_ROOT, 'manuals/Moblie/extract/1..MCMoblie..html'),
+      INPUT_IMAGES: path.join(REF_ROOT, 'manuals/Moblie/extract/images'),
+      OUTPUT_MD: path.join(CONTENT_ROOT, '0_docs/1_Moblie/articles/rabota_s_pak/_import_source.md'),
+      OUTPUT_IMAGES: path.join(CONTENT_ROOT, '0_docs/1_Moblie/images/rabota_s_pak'),
+      IMAGE_URL_PREFIX: '/content/0_docs/1_Moblie/images/rabota_s_pak',
+      TITLE: 'Работа с ПАК. MC Mobile. Руководство пользователя',
+      SKIP_UNTIL: null,
+    }
   : {
       INPUT_HTML: path.join(REF_ROOT, 'manuals/4-rukovodstvo/4..MCCloud..html'),
       INPUT_IMAGES: path.join(REF_ROOT, 'manuals/4-rukovodstvo/images'),
@@ -64,6 +76,88 @@ const config = isAdmin
     }
 
 const { INPUT_HTML, INPUT_IMAGES, OUTPUT_MD, OUTPUT_IMAGES, IMAGE_URL_PREFIX, TITLE, SKIP_UNTIL } = config
+
+/**
+ * Разрывает типичные «слипы» экспорта Google Docs → turndown (MC Mobile).
+ * Вызывать после вырезания преамбулы и замены ссылок #h.…
+ */
+function formatMoblieGoogleDocsMarkdown(md) {
+  let s = String(md)
+
+  /* «1. Общее…» из исходника → рабочая внутренняя ссылка */
+  s = s.replace(
+    /«1\.\s*Общее\.\s*MC Cloud\.\s*Руководство пользователя»/g,
+    '[раздел «Общее»](/0_docs/0_Cloud/1_obshee/articles/00_main)',
+  )
+  s = s.replace(/Подробнее – в руководстве\s*\[раздел «Общее»/g, 'Подробнее — в [раздел «Общее»')
+
+  /* Несколько проходов: одно правило разблокирует следующее */
+  for (let pass = 0; pass < 6; pass++) {
+    s = s.replace(/\* \* \*/g, '\n\n---\n\n')
+    while (s.includes('---\n\n---')) s = s.replace(/\n---\n\n---\n/g, '\n---\n')
+
+    /* Двоеточие / точка с запятой сразу перед нумерованным шагом «12.  » */
+    s = s.replace(/:([1-9]\d?\.\s{2,})/g, ':\n\n$1')
+    s = s.replace(/;([1-9]\d?\.\s{2,})/g, ';\n\n$1')
+
+    /* Текст перед маркером нумерованного списка с двумя пробелами после точки */
+    s = s.replace(/([а-яА-ЯёЁa-zA-Z\)\]»])\s*([1-9]\d?\.\s{2,})/g, '$1\n\n$2')
+
+    /* Точка перед ## / ### (часто без пробела: «…медработника.## Виды») */
+    s = s.replace(/\.(##+\s)/g, '.\n\n$1')
+
+    /* Подзаголовок ## прилип к букве/цифре/скобке (без точки перед ##) */
+    s = s.replace(/([а-яА-ЯёЁa-zA-Z0-9\)\]!?])(##+\s)/g, '$1\n\n$2')
+
+    /* Несколько ATX-заголовков в одной строке */
+    for (let i = 0; i < 40; i++) {
+      const next = s.replace(/(#{1,6}\s[^\n]+?)(\s*)(#{1,6}\s)/g, (_m, a, _b, c) => `${String(a).trimEnd()}\n\n${c}`)
+      if (next === s) break
+      s = next
+    }
+
+    /* Капс-H1 после текста («…заключений.# ПРОЦЕСС», «ПАК# ОСМОТРЫ») */
+    s = s.replace(/([а-яА-ЯёЁa-zA-Z0-9\)\]».])(#\s[А-ЯЁA-Z0-9])/g, '$1\n\n$2')
+
+    /* Картинка сразу после символа */
+    s = s.replace(/([^\s\n!])(!\[)/g, '$1\n\n$2')
+
+    /* Закрытие URL картинки и сразу подзаголовок */
+    s = s.replace(/\)(\s*)(#{2,6}\s)/g, ')\n\n$2')
+
+    /* Маркер списка «*   » после текста / знака */
+    s = s.replace(/([;:!?.а-яА-ЯёЁa-zA-Z)])(\s*)(\* {3,})/g, '$1\n\n$3')
+
+    /* Предложение: знак конца и сразу заглавная кириллица */
+    s = s.replace(/([.!?…])([А-ЯЁ])/g, '$1\n\n$2')
+  }
+
+  /* Типичный клей в этом руководстве */
+  s = s.replace(/ПАКПАК/g, 'ПАК\n\nПАК')
+
+  /* «ПАКПрограммно», «ПАКОсмотры», «ПАКРезультат» — аббревиатура + слово с заглавной */
+  s = s.replace(/ПАК([А-ЯЁ][а-яё]{2,})/g, 'ПАК\n\n$1')
+  /* «ПАКВ правом» — заглавная «В» и пробел после аббревиатуры */
+  s = s.replace(/ПАК(В правом)/g, 'ПАК\n\n$1')
+
+  /* «### НастольныйНастольный», «### ТалонТалон» — дубль слова без пробела */
+  s = s.replace(/([А-ЯЁа-яёA-Za-z-]{3,})\1(?=[А-ЯЁа-яё\s(«])/g, '$1\n\n$1')
+
+  /* «…](url)###Заголовок» без пробела после ) */
+  s = s.replace(/\)(#{2,6})(?=[А-ЯЁа-яA-Za-z])/g, ')\n\n$1')
+
+  /* Латиница в конце слова (Telegram) + кириллица (Для, Также) */
+  s = s.replace(/([a-z])([А-ЯЁ][а-яё]{2,})/g, '$1\n\n$2')
+
+  /*
+   * Остаточный клей «…средеДля…», «…осмотровЕсли…» (кириллическая буква + слово с заглавной).
+   * Один проход в конце; исключаем латиницу во второй группе, чтобы не резать «макДональдс» и URL.
+   */
+  s = s.replace(/([а-яё])([А-ЯЁ][а-яё]{2,})/g, '$1\n\n$2')
+
+  s = s.replace(/\n{4,}/g, '\n\n\n')
+  return s.trim()
+}
 
 function findFirstElementWithText(node, text, options = {}) {
   if (node.nodeType !== 1) return null
@@ -156,6 +250,26 @@ function main() {
   let md = turndown.turndown(bodyHtml)
 
   md = md.replace(/\n{4,}/g, '\n\n\n').replace(/^\s+|\s+$/gm, '').trim()
+  /* До обрезки MC Mobile: иначе indexOf не находит «ПАК И …» (Google Docs оставляет \u00a0). */
+  md = md.replace(/\u00A0/g, ' ')
+
+  /* Google Docs → turndown: титул и оглавление до первого смыслового H1; BODY нельзя резать через SKIP_UNTIL */
+  if (isMoblie) {
+    const cutHeading = '# ПАК И ЕГО ВИДЫ'
+    const cutIdx = md.indexOf(cutHeading)
+    if (cutIdx >= 0) {
+      md = md.slice(cutIdx).replace(/^# ПАК И ЕГО ВИДЫ/, '## ПАК И ЕГО ВИДЫ')
+      md = `# ${TITLE}\n\n` + md
+      console.log('MC Mobile: обрезан преамбульный блок до раздела «ПАК И ЕГО ВИДЫ».')
+    } else {
+      console.warn('MC Mobile: не найден заголовок «ПАК И ЕГО ВИДЫ» — оставлен полный текст.')
+    }
+    md = md.replace(/^\* \* \*$/gm, '---')
+    md = md.replace(/\* \* \*#/g, '\n\n---\n\n#')
+    /* Ссылки на якоря Google Docs (#h.…) в платформе не существуют — оставляем видимый текст. */
+    md = md.replace(/\[([^\]]+)\]\(#h\.[a-z0-9]+\)/gi, '$1')
+    md = formatMoblieGoogleDocsMarkdown(md)
+  }
   if (isObshee && SKIP_UNTIL) {
     let idx = md.indexOf('* * *# АВТОРИЗАЦИЯ')
     if (idx < 0) idx = md.indexOf('# АВТОРИЗАЦИЯ В АРМ')
@@ -185,7 +299,7 @@ function main() {
     }
   }
 
-  // Неразрывные пробелы заменяем на обычные (по требованиям платформы)
+  // Неразрывные пробелы (если ещё остались) — для всех режимов
   md = md.replace(/\u00A0/g, ' ')
 
   fs.writeFileSync(OUTPUT_MD, md, 'utf8')

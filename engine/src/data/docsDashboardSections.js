@@ -14,7 +14,7 @@ export const docsDashboardSections = [
     description:
       'Словарь терминов, сокращений и сущностей платформы MedControl: роли, документы, осмотры, ПАК, подписи и другие базовые понятия',
     iconSrc: `${DASHBOARD_MAIN_ICONS}/glossary.png`,
-    sectionPath: '0_docs/0_glossariy/user_guide',
+    sectionPath: '0_docs/0_Cloud/0_glossariy/user_guide',
     sectionPdfBundle: true,
   },
   {
@@ -22,7 +22,7 @@ export const docsDashboardSections = [
     description:
       'Общее руководство по работе в АРМ: осмотры, организации, пользователи, документы, отчёты, ПАК и уведомления',
     iconSrc: `${DASHBOARD_MAIN_ICONS}/main.png`,
-    sectionPath: '0_docs/1_obshee/articles/00_main',
+    sectionPath: '0_docs/0_Cloud/1_obshee/articles/00_main',
     sectionPdfBundle: true,
   },
   {
@@ -30,7 +30,7 @@ export const docsDashboardSections = [
     description:
       'Описание ролей, групп разрешений и доступных действий в системе: работа с пользователями, организациями, ПАК, документами, подписками и медданными',
     iconSrc: `${DASHBOARD_MAIN_ICONS}/admin.png`,
-    sectionPath: '0_docs/2_admin/articles/00_main',
+    sectionPath: '0_docs/0_Cloud/2_admin/articles/00_main',
     sectionPdfBundle: true,
   },
   {
@@ -38,7 +38,7 @@ export const docsDashboardSections = [
     description:
       'Руководство для медработников по проведению и обработке осмотров, вынесению заключений, работе с сериями осмотров, документами и блокировками пользователей',
     iconSrc: `${DASHBOARD_MAIN_ICONS}/medcab.png`,
-    sectionPath: '0_docs/3_medkabinet/articles/00_main',
+    sectionPath: '0_docs/0_Cloud/3_medkabinet/articles/00_main',
     sectionPdfBundle: true,
   },
   {
@@ -46,7 +46,7 @@ export const docsDashboardSections = [
     description:
       'Расширенный функционал для медадминистратора: настройка нежелательных событий и целевых показателей, работа с неподписанными документами и контроль смен медработников',
     iconSrc: `${DASHBOARD_MAIN_ICONS}/medadmin.png`,
-    sectionPath: '0_docs/4_medadmin/articles/00_main',
+    sectionPath: '0_docs/0_Cloud/4_medadmin/articles/00_main',
     sectionPdfBundle: true,
   },
 ]

@@ -19,10 +19,10 @@ export const LATEST_DOCS_VERSION_ID = DOCS_DOCUMENTATION_VERSIONS[0]?.id ?? '1.1
  * Не на статьях и не на главной дашборда.
  */
 export const DOCS_VERSION_SWITCHER_LANDING_SLUGS = new Set([
-  '0_docs/1_obshee/articles/00_main',
-  '0_docs/2_admin/articles/00_main',
-  '0_docs/3_medkabinet/articles/00_main',
-  '0_docs/4_medadmin/articles/00_main',
+  '0_docs/0_Cloud/1_obshee/articles/00_main',
+  '0_docs/0_Cloud/2_admin/articles/00_main',
+  '0_docs/0_Cloud/3_medkabinet/articles/00_main',
+  '0_docs/0_Cloud/4_medadmin/articles/00_main',
 ])
 
 /** @param {string} slug путь страницы без ведущего / */

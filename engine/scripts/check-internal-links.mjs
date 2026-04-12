@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { newsArticleMdRelPaths } from '../src/data/newsArticlePaths.js'
+import { stableHeadingIdFromNode } from '../src/utils/headingSlug.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(__dirname, '..')
@@ -142,21 +143,32 @@ console.log(warnings.length ? warnings.map((w) => JSON.stringify(w)).join('\n') 
 
 // Anchor checks for FAQ table links
 const anchorTargets = [
-  { md: '0_docs/2_admin/articles/02_organizacii_00.md', ids: ['создание-дочерней-организации'] },
-  { md: '0_docs/2_admin/articles/02_organizacii_01_deystviya_s_organizaciej.md', ids: ['редактирование'] },
+  { md: '0_docs/0_Cloud/2_admin/articles/02_organizacii_00.md', ids: ['создание-дочерней-организации'] },
+  { md: '0_docs/0_Cloud/2_admin/articles/02_organizacii_01_deystviya_s_organizaciej.md', ids: ['редактирование'] },
   {
-    md: '0_docs/2_admin/articles/02_organizacii_02_nastroyki_organizacii.md',
+    md: '0_docs/0_Cloud/2_admin/articles/02_organizacii_02_nastroyki_organizacii.md',
     ids: ['настройки-организации', 'виды-осмотров'],
   },
-  { md: '0_docs/2_admin/articles/07_osmotry.md', ids: ['ручные-операции-над-осмотрами'] },
-  { md: '0_docs/2_admin/articles/08_pak.md', ids: ['создание-пак'] },
+  { md: '0_docs/0_Cloud/2_admin/articles/07_osmotry.md', ids: ['ручные-операции-над-осмотрами'] },
+  { md: '0_docs/0_Cloud/2_admin/articles/08_pak.md', ids: ['создание-пак'] },
 ]
 
 function headingsFromMd(body) {
   const headings = []
-  for (const line of body.split(/\r?\n/)) {
+  let search = 0
+  while (search < body.length) {
+    const lineEnd = body.indexOf('\n', search)
+    const rawLine = lineEnd === -1 ? body.slice(search) : body.slice(search, lineEnd)
+    const line = rawLine.replace(/\r$/, '')
     const hm = line.match(/^(#{1,6})\s+(.+)$/)
-    if (hm) headings.push(slugify(hm[2].replace(/\s*#+\s*$/, '').trim()))
+    if (hm) {
+      const plain = hm[2].replace(/\s*#+\s*$/, '').trim()
+      const cyrillicSlug = slugify(plain)
+      const stableId = stableHeadingIdFromNode(plain, { position: { start: { offset: search } } })
+      headings.push(cyrillicSlug, stableId)
+    }
+    if (lineEnd === -1) break
+    search = lineEnd + 1
   }
   return headings
 }

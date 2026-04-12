@@ -1,5 +1,11 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { DOCS_DASHBOARD_PATH, SAFE_MOBILE_PATH } from '../constants/docsRoutes.js'
+import {
+  DOCS_DASHBOARD_PATH,
+  DOCUMENTATION_MC_MOBILE_HUB_PATH,
+  SAFE_MOBILE_PATH,
+  SCENARIOS_PATH,
+  isDocsTreelessHubPath,
+} from '../constants/docsRoutes.js'
 import { useDocsLayout } from '../context/DocsLayoutContext'
 import { useGlobalSearchOverlay } from '../context/GlobalSearchOverlayContext'
 import { NEWS_ROOT_SLUG } from '../data/fetchNewsTree'
@@ -25,9 +31,7 @@ export default function Header() {
     (isNews ? !isNewsHub
       : pathNorm !== '/' &&
         pathNorm !== SAFE_MOBILE_PATH &&
-        pathNorm !== DOCS_DASHBOARD_PATH &&
-        pathNorm !== '/search' &&
-        pathNorm !== '/section-pdf-bundle')
+        !isDocsTreelessHubPath(pathNorm))
 
   const { isMobileLayout, mobileNavOpen, toggleMobileNav } = useDocsLayout()
   const showMobileMenuBtn = isMobileLayout && hasTreeSidebar
@@ -37,11 +41,15 @@ export default function Header() {
     pathNorm !== '/' &&
     pathNorm !== SAFE_MOBILE_PATH &&
     pathNorm !== DOCS_DASHBOARD_PATH &&
+    pathNorm !== DOCUMENTATION_MC_MOBILE_HUB_PATH &&
+    pathNorm !== SCENARIOS_PATH &&
     pathNorm !== '/search'
 
   const { openSearch, open: globalSearchOpen } = useGlobalSearchOverlay()
 
-  const docsTabActive = !isNews && !isPlatformHome
+  const isScenarios = pathNorm === SCENARIOS_PATH
+  const docsTabActive = !isNews && !isPlatformHome && !isScenarios
+  const scenariosTabActive = isScenarios
 
   return (
     <header className="docs-header">
@@ -102,6 +110,15 @@ export default function Header() {
               }}
             >
               Новости
+            </Link>
+            <Link
+              to={SCENARIOS_PATH}
+              className={`docs-header-tab${scenariosTabActive ? ' docs-header-tab--active' : ''}`}
+              onClick={(e) => {
+                if (pathNorm === SCENARIOS_PATH) e.preventDefault()
+              }}
+            >
+              Частые сценарии
             </Link>
           </nav>
         )}

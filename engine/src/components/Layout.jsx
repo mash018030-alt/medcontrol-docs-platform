@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
-import { DOCS_DASHBOARD_PATH, SAFE_MOBILE_PATH } from '../constants/docsRoutes.js'
+import { SAFE_MOBILE_PATH, isDocsTreelessHubPath } from '../constants/docsRoutes.js'
 import { DocsLayoutProvider, useDocsLayout } from '../context/DocsLayoutContext'
 import { DocSearchIndexProvider } from '../context/DocSearchIndexContext'
 import { GlobalSearchOverlayProvider } from '../context/GlobalSearchOverlayContext'
@@ -53,9 +53,7 @@ function LayoutShell() {
     !isNews &&
     pathNorm !== '/' &&
     pathNorm !== SAFE_MOBILE_PATH &&
-    pathNorm !== DOCS_DASHBOARD_PATH &&
-    pathNorm !== '/search' &&
-    pathNorm !== '/section-pdf-bundle'
+    !isDocsTreelessHubPath(pathNorm)
   const showTreeSidebar = showNewsSidebar || showDocsSidebar
 
   const { isMobileLayout, mobileNavOpen, closeMobileNav } = useDocsLayout()
