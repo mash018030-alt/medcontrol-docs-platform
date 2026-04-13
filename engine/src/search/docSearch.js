@@ -329,6 +329,24 @@ export function extractHeadings(md) {
   return headings
 }
 
+/**
+ * Текст до первого подзаголовка (lead): для мягкого скоринга, не для жёсткого intent-pool.
+ * @param {string} bodyMd тело без frontmatter
+ */
+export function extractLeadPlain(bodyMd) {
+  const lines = (bodyMd || '').split('\n')
+  let i = 0
+  if (lines[i]?.match(/^\s*#\s+/)) i++
+  const buf = []
+  for (; i < lines.length; i++) {
+    const t = lines[i].trim()
+    if (/^#{2,6}\s/.test(t)) break
+    if (t) buf.push(t)
+    if (buf.join(' ').length > 500) break
+  }
+  return toPlainTextForSearch(buf.join(' ')).slice(0, 700)
+}
+
 /** Заголовок для скоринга: пункт меню + H1 из md без повтора, если текст совпадает. */
 function dedupeTitleBlob(navPlain, mdPlain) {
   const nav = (navPlain || '').trim()
@@ -421,73 +439,308 @@ function proximityBonus(bodyWords, queryTokens) {
 }
 
 /**
- * Все слова запроса должны встречаться в заголовке или в тексте (пересечение, не объединение по OR).
- * @param {string} titleText
- * @param {string} bodyText
- * @param {string[]} queryTokens
+ * Группа 1: вход / авторизация / логин (для task-based «как войти на ПАК»).
+ * Без «подключ*» — это отдельная группа.
+ */
+const AUTH_LOGIN_INTENT_RE =
+  /авториз|вход(?:\s+в)?|войти|вош(ел|ёл|ел)|заш(ел|ёл|ел)|зайти|заход(?:ить|ить)?|логин|учётн|учетн|в\s+систем|сеанс|аутентиф|зарегистрир/i
+
+/** Группа 2: подключение / соединение (не эквивалент авторизации). */
+const CONNECT_INTENT_RE = /подключ(?:иться|ение|ения|ению)?|соединен|соединён/i
+
+/** Группа 3: запуск / открытие / переход (отдельно от входа в систему). */
+const OPEN_NAV_INTENT_RE = /запуск|открыт(?:ие|ия|ь)?|переход(?:\s+в)?/i
+
+/** ПАК / pak в тексте или в сегменте пути. */
+const PAK_INTENT_RE = /(^|[^\p{L}\d])(пак|pak)([^\p{L}\d]|$)/iu
+
+function hasPakMarker(norm) {
+  if (!norm) return false
+  return PAK_INTENT_RE.test(norm) || /\b(пак|pak)\b/i.test(norm)
+}
+
+function normOneLine(s) {
+  return normalizeText(s || '').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Задача «вход/авторизация на ПАК»: узкий intent-mode (не полнотекст).
+ * @param {string} queryNorm
+ */
+export function queryWantsTaskAuthOnPak(queryNorm) {
+  return queryWantsPakIntent(queryNorm) && AUTH_LOGIN_INTENT_RE.test(queryNorm)
+}
+
+/**
+ * @param {string} queryNorm результат normalizeText + схлопывание пробелов
+ * @deprecated Используйте queryWantsAuthLoginIntent / queryWantsTaskAuthOnPak; оставлено для совместимости вызовов.
+ */
+export function queryWantsAuthIntent(queryNorm) {
+  return (
+    AUTH_LOGIN_INTENT_RE.test(queryNorm) ||
+    CONNECT_INTENT_RE.test(queryNorm) ||
+    OPEN_NAV_INTENT_RE.test(queryNorm)
+  )
+}
+
+/** Явный запрос на вход/логин (без подключения как замены). */
+export function queryWantsAuthLoginIntent(queryNorm) {
+  return AUTH_LOGIN_INTENT_RE.test(queryNorm)
+}
+
+/**
+ * @param {string} queryNorm
+ */
+export function queryWantsPakIntent(queryNorm) {
+  return hasPakMarker(queryNorm)
+}
+
+/** Токен запроса (основа) относится к смыслу «вход / авторизация» (группа 1). */
+function isAuthLoginQueryStem(qt) {
+  if (!qt || qt.length < 3) return false
+  const stems = [
+    'авториз',
+    'вход',
+    'войт',
+    'вош',
+    'зайт',
+    'заход',
+    'логин',
+    'учет',
+    'учёт',
+    'сеанс',
+    'аутентиф',
+  ]
+  return stems.some((s) => qt.startsWith(s) || (qt.length >= 4 && s.startsWith(qt)))
+}
+
+/** Токен запроса — подключение (группа 2), не подменяет «вход». */
+function isConnectQueryStem(qt) {
+  if (!qt || qt.length < 4) return false
+  return qt.startsWith('подключ') || qt.startsWith('соедин')
+}
+
+/** Токен запроса — запуск/открытие (группа 3). */
+function isOpenNavQueryStem(qt) {
+  if (!qt || qt.length < 4) return false
+  return qt.startsWith('запуск') || qt.startsWith('открыт') || qt.startsWith('переход')
+}
+
+/** Токен запроса (основа) относится к смыслу «вход / авторизация» в широком полнотексте. */
+function isAuthRelatedQueryStem(qt) {
+  return isAuthLoginQueryStem(qt) || isConnectQueryStem(qt) || isOpenNavQueryStem(qt)
+}
+
+function isPakRelatedQueryStem(qt) {
+  return qt === 'пак' || qt === 'pak'
+}
+
+/**
+ * Жёсткий pre-filter: задача «вход/авторизация на ПАК».
+ * Допуск только если связка intent+ПАК видна в сильных полях (не «случайно в body»).
+ * @param {{ titleNorm: string, pathNorm: string, aliasLinesNorm: string[], headingLinesNorm: string[] }} p
+ */
+function qualifyTaskAuthOnPakDocument(p) {
+  const { titleNorm, pathNorm, aliasLinesNorm, headingLinesNorm } = p
+  const hasLogin = (n) => AUTH_LOGIN_INTENT_RE.test(n || '')
+  const hasPak = (n) => hasPakMarker(n || '')
+
+  const coLocated = (line) => Boolean(line && hasLogin(line) && hasPak(line))
+
+  if (coLocated(titleNorm)) return { ok: true, tier: 'co', slot: 'title' }
+  for (const a of aliasLinesNorm) {
+    if (coLocated(a)) return { ok: true, tier: 'co', slot: 'alias' }
+  }
+  for (const h of headingLinesNorm) {
+    if (coLocated(h)) return { ok: true, tier: 'co', slot: 'heading' }
+  }
+
+  if (hasLogin(titleNorm) && hasPak(pathNorm)) {
+    return { ok: true, tier: 'split', slot: 'title+path' }
+  }
+  if (hasPak(titleNorm) && hasLogin(pathNorm)) {
+    return { ok: true, tier: 'split', slot: 'title+path' }
+  }
+
+  return { ok: false, tier: null, slot: null }
+}
+
+/**
+ * Узкая выдача для intent-режима: не добивать слабыми карточками.
+ * @param {{ score: number }[]} results
+ */
+function filterTaskAuthPakResults(results) {
+  if (results.length === 0) return []
+  const top = results[0].score
+  const out = [results[0]]
+  for (let i = 1; i < results.length && out.length < 3; i++) {
+    if (results[i].score >= top * 0.62) out.push(results[i])
+    else break
+  }
+  return out
+}
+
+/**
+ * Ранжирование внутри пула после qualify (body — слабый сигнал).
+ * @param {{ titleText: string, aliasText: string, headingsText: string, leadText?: string, bodyText: string, pathText: string }} doc
+ * @param {{ ok: true, tier: string, slot: string }} qual
+ */
+function scoreDocumentTaskAuthOnPak(doc, queryTokens, qual, phrase) {
+  const titleNorm = normOneLine(doc.titleText)
+  const aliasNorm = normOneLine(doc.aliasText)
+  const headingNorm = normOneLine(doc.headingsText)
+  const leadNorm = normOneLine(doc.leadText || '')
+  const pathNorm = normOneLine(doc.pathText)
+
+  let score = 55
+  if (qual.tier === 'co') {
+    if (qual.slot === 'title') score += 430
+    else if (qual.slot === 'alias') score += 365
+    else score += 315
+  } else {
+    score += 245
+  }
+
+  if (phrase.length >= 5 && titleNorm.includes(phrase)) score += 150
+  else if (phrase.length >= 5 && aliasNorm.includes(phrase)) score += 115
+  else if (phrase.length >= 5 && headingNorm.includes(phrase)) score += 98
+
+  const titleWords = tokenizeForSearch(doc.titleText)
+  const aliasWords = tokenizeForSearch(doc.aliasText)
+  const headingWords = tokenizeForSearch(doc.headingsText)
+  const leadWords = tokenizeForSearch(doc.leadText || '')
+  const pathWords = tokenizeForSearch(doc.pathText)
+  const bodyWords = tokenizeForSearch(doc.bodyText)
+
+  for (const qt of queryTokens) {
+    const titleHit = tokenMatchesSomeWord(qt, titleWords)
+    const aliasHit = tokenMatchesSomeWord(qt, aliasWords)
+    const headingHit = tokenMatchesSomeWord(qt, headingWords)
+    const leadHit = tokenMatchesSomeWord(qt, leadWords)
+    const pathHit = tokenMatchesSomeWord(qt, pathWords)
+    const bodyHit = tokenMatchesSomeWord(qt, bodyWords)
+    if (titleHit) score += 60
+    else if (aliasHit) score += 52
+    else if (headingHit) score += 42
+    else if (leadHit) score += 20
+    else if (pathHit) score += 34
+    else if (bodyHit) score += 5
+  }
+
+  if (AUTH_LOGIN_INTENT_RE.test(leadNorm) && hasPakMarker(leadNorm)) {
+    score += 42
+  }
+
+  return score
+}
+
+/**
+ * Отсев слабых совпадений относительно лидера, чтобы выдача не раздувалась одним общим словом.
+ * @param {{ score: number }[]} results отсортированы по score убыв.
+ */
+function filterResultsByRelativeScore(results) {
+  if (results.length <= 4) return results
+  const top = results[0].score
+  if (top <= 0) return results
+  let minScore = top * 0.48
+  let kept = results.filter((r) => r.score >= minScore)
+  if (kept.length < 2) {
+    minScore = top * 0.34
+    kept = results.filter((r) => r.score >= minScore)
+  }
+  if (kept.length === 0) kept = results.slice(0, 4)
+  return kept.slice(0, 15)
+}
+
+/**
+ * Общий полнотекстовый скоринг: title > aliases > headings > lead > path > body.
+ * Body не подменяет отсутствие попаданий в сильные поля (без «синтетического» body-hit).
+ * @param {{ titleText: string, aliasText: string, headingsText: string, leadText?: string, bodyText: string, pathText: string }} doc
  */
 function scoreDocument(doc, queryTokens) {
   const titleWords = tokenizeForSearch(doc.titleText)
   const aliasWords = tokenizeForSearch(doc.aliasText)
   const headingWords = tokenizeForSearch(doc.headingsText)
+  const leadWords = doc.leadText ? tokenizeForSearch(doc.leadText) : []
   const bodyWords = tokenizeForSearch(doc.bodyText)
   const pathWords = tokenizeForSearch(doc.pathText)
 
   const titleNorm = normalizeText(doc.titleText).replace(/\s+/g, ' ')
   const aliasNorm = normalizeText(doc.aliasText).replace(/\s+/g, ' ')
   const headingNorm = normalizeText(doc.headingsText).replace(/\s+/g, ' ')
+  const leadNorm = doc.leadText ? normalizeText(doc.leadText).replace(/\s+/g, ' ') : ''
   const bodyNorm = normalizeText(doc.bodyText).replace(/\s+/g, ' ')
+  const pathNorm = normalizeText(doc.pathText).replace(/\s+/g, ' ')
   const phrase = normalizeText(queryTokens.join(' ')).replace(/\s+/g, ' ').trim()
 
-  /** @type {Record<string, {title:boolean,alias:boolean,heading:boolean,body:boolean,path:boolean}>} */
+  /** @type {Record<string, {title:boolean,alias:boolean,heading:boolean,lead:boolean,body:boolean,path:boolean}>} */
   const hitMap = {}
   let covered = 0
   for (const qt of queryTokens) {
     const titleHit = tokenMatchesSomeWord(qt, titleWords)
     const aliasHit = tokenMatchesSomeWord(qt, aliasWords)
     const headingHit = tokenMatchesSomeWord(qt, headingWords)
+    const leadHit = leadWords.length ? tokenMatchesSomeWord(qt, leadWords) : false
     const bodyHit = tokenMatchesSomeWord(qt, bodyWords)
     const pathHit = tokenMatchesSomeWord(qt, pathWords)
-    hitMap[qt] = { title: titleHit, alias: aliasHit, heading: headingHit, body: bodyHit, path: pathHit }
-    if (titleHit || aliasHit || headingHit || bodyHit || pathHit) covered++
+    hitMap[qt] = { title: titleHit, alias: aliasHit, heading: headingHit, lead: leadHit, body: bodyHit, path: pathHit }
+    if (titleHit || aliasHit || headingHit || leadHit || bodyHit || pathHit) covered++
   }
   if (covered === 0) return 0
 
   const coverage = covered / queryTokens.length
-  if (queryTokens.length > 1 && coverage < 0.5) return 0
+  if (queryTokens.length >= 2 && covered < queryTokens.length) return 0
 
   const exactTitlePhraseHit = phrase.length >= 4 && titleNorm.includes(phrase)
   const nearTitlePhraseHit =
     phrase.length >= 4 &&
     !exactTitlePhraseHit &&
-    (headingNorm.includes(phrase) || aliasNorm.includes(phrase) || bodyNorm.includes(phrase))
+    (headingNorm.includes(phrase) || aliasNorm.includes(phrase) || (leadNorm && leadNorm.includes(phrase)))
+  const phraseInTitleZone =
+    phrase.length >= 6 &&
+    (titleNorm.includes(phrase) ||
+      headingNorm.includes(phrase) ||
+      (leadNorm && leadNorm.includes(phrase)) ||
+      `${titleNorm} ${headingNorm}`.includes(phrase))
   const allInTitle = queryTokens.every((qt) => hitMap[qt]?.title)
   const allInAlias = queryTokens.every((qt) => hitMap[qt]?.alias)
   const allInHeading = queryTokens.every((qt) => hitMap[qt]?.heading)
   const win = minWindowAllQueryTokens(bodyWords, queryTokens)
 
   let score = 8
-  if (exactTitlePhraseHit) score += 240
-  else if (nearTitlePhraseHit) score += 90
+  if (exactTitlePhraseHit) score += 268
+  else if (phraseInTitleZone) score += 138
+  else if (nearTitlePhraseHit) score += 72
 
   for (const qt of queryTokens) {
     const hit = hitMap[qt]
-    if (hit.title) score += 64
-    else if (hit.alias) score += 46
-    else if (hit.heading) score += 34
-    else if (hit.path) score += 26
-    else if (hit.body) score += 18
+    if (hit.title) score += 68
+    else if (hit.alias) score += 54
+    else if (hit.heading) score += 44
+    else if (hit.lead) score += 24
+    else if (hit.path) score += 28
+    else if (hit.body) score += 8
   }
 
-  if (allInTitle) score += 90
-  else if (allInAlias) score += 55
-  else if (allInHeading) score += 40
+  if (allInTitle) score += 92
+  else if (allInAlias) score += 58
+  else if (allInHeading) score += 44
 
   if (queryTokens.length >= 2 && win !== null) {
-    score += Math.max(0, 52 - win)
+    score += Math.min(36, Math.max(0, 40 - win))
   }
-  score += proximityBonus(bodyWords, queryTokens)
-  score += Math.round(coverage * 60)
+  score += Math.min(12, Math.round(proximityBonus(bodyWords, queryTokens) * 0.4))
+  score += Math.round(coverage * 68)
+
+  if (
+    queryTokens.length >= 3 &&
+    phrase.length >= 10 &&
+    bodyNorm.includes(phrase) &&
+    (titleNorm.includes(phrase) || headingNorm.includes(phrase) || aliasNorm.includes(phrase))
+  ) {
+    score += 16
+  }
+
   return score
 }
 
@@ -653,6 +906,10 @@ export function searchDocuments(docsMap, query, sectionRootPath = null) {
   const queryTokens = searchTokensFromQuery(query)
   if (queryTokens.length === 0) return []
 
+  const queryNormFull = normalizeText(query).replace(/\s+/g, ' ')
+  const taskAuthPak = queryWantsTaskAuthOnPak(queryNormFull)
+  const phrase = normalizeText(queryTokens.join(' ')).replace(/\s+/g, ' ').trim()
+
   const results = []
 
   for (const [, { md, article }] of docsMap) {
@@ -670,23 +927,57 @@ export function searchDocuments(docsMap, query, sectionRootPath = null) {
     const titleFromMd = titleFromMdRaw ? toPlainTextForSearch(titleFromMdRaw) : ''
     const titleNavPlain = toPlainTextForSearch(article.title)
     const titleBlob = dedupeTitleBlob(titleNavPlain, titleFromMd)
-    const headingsPlain = toPlainTextForSearch(extractHeadings(bodyWithoutFrontmatter).join(' '))
+    const headingLinesRaw = extractHeadings(bodyWithoutFrontmatter)
+    const headingsPlain = toPlainTextForSearch(headingLinesRaw.join(' '))
     const aliasesPlain = toPlainTextForSearch(
       [...mergedMeta.aliases, ...mergedMeta.keywords, ...mergedMeta.searchTerms].join(' '),
     )
     const plainBody = toPlainTextForSearch(bodyWithoutFrontmatter)
+    const leadPlain = extractLeadPlain(bodyWithoutFrontmatter)
     const plainFull = buildPlainFullForSnippet(titleNavPlain, titleFromMd, plainBody)
     const pathPlain = toPlainTextForSearch(article.path.replace(/\//g, ' '))
-    let score = scoreDocument(
-      {
-        titleText: titleBlob,
-        aliasText: aliasesPlain,
-        headingsText: headingsPlain,
-        bodyText: plainBody,
-        pathText: pathPlain,
-      },
-      queryTokens,
+    const titleNormForQual = normOneLine(toPlainTextForSearch(titleBlob))
+    const pathNormForQual = normOneLine(pathPlain)
+    const aliasLinesNorm = [...mergedMeta.aliases, ...mergedMeta.keywords, ...mergedMeta.searchTerms].map((x) =>
+      normOneLine(toPlainTextForSearch(x)),
     )
+    const headingLinesNorm = headingLinesRaw.map((h) => normOneLine(toPlainTextForSearch(h)))
+
+    let score
+    if (taskAuthPak) {
+      const qual = qualifyTaskAuthOnPakDocument({
+        titleNorm: titleNormForQual,
+        pathNorm: pathNormForQual,
+        aliasLinesNorm,
+        headingLinesNorm,
+      })
+      if (!qual.ok) continue
+      score = scoreDocumentTaskAuthOnPak(
+        {
+          titleText: titleBlob,
+          aliasText: aliasesPlain,
+          headingsText: headingsPlain,
+          leadText: leadPlain,
+          bodyText: plainBody,
+          pathText: pathPlain,
+        },
+        queryTokens,
+        qual,
+        phrase,
+      )
+    } else {
+      score = scoreDocument(
+        {
+          titleText: titleBlob,
+          aliasText: aliasesPlain,
+          headingsText: headingsPlain,
+          leadText: leadPlain,
+          bodyText: plainBody,
+          pathText: pathPlain,
+        },
+        queryTokens,
+      )
+    }
     if (score <= 0) continue
     let { snippet, scrollPhrase, windowMatchScore } = buildSnippetResult(
       plainFull,
@@ -702,7 +993,8 @@ export function searchDocuments(docsMap, query, sectionRootPath = null) {
       }
     }
     if (!snippetHasHighlightableMatch(snippet, queryTokens)) continue
-    score += Math.min(windowMatchScore, 24) * 1.1
+    if (taskAuthPak) score += Math.min(windowMatchScore, 14) * 0.85
+    else score += Math.min(windowMatchScore, 24) * 1.1
     results.push({
       path: article.path,
       title: article.title,
@@ -717,7 +1009,8 @@ export function searchDocuments(docsMap, query, sectionRootPath = null) {
     if (b.score !== a.score) return b.score - a.score
     return a.title.localeCompare(b.title, 'ru')
   })
-  return results
+  if (taskAuthPak) return filterTaskAuthPakResults(results)
+  return filterResultsByRelativeScore(results)
 }
 
 function isNewsPath(path) {
@@ -815,6 +1108,9 @@ export function suggestArticlesByTitle(query, limit = 6, sectionRootPath = null)
 export function suggestArticles(docsMap, query, limit = 6, sectionRootPath = null) {
   const qTokens = searchTokensFromQuery(query)
   if (!docsMap || qTokens.length === 0) return []
+  const queryNormFull = normalizeText(query).replace(/\s+/g, ' ')
+  const taskAuthPak = queryWantsTaskAuthOnPak(queryNormFull)
+
   /** @type {{ path: string, title: string, sectionTitle: string, score: number }[]} */
   const scored = []
   for (const [path, { md, article }] of docsMap) {
@@ -828,37 +1124,63 @@ export function suggestArticles(docsMap, query, limit = 6, sectionRootPath = nul
       keywords: [...(meta.keywords || []), ...(externalMeta.keywords || [])],
       searchTerms: [...(meta.searchTerms || []), ...(externalMeta.searchTerms || [])],
     }
+    const titleFromMdRaw = extractLeadingHeading(body)
+    const titleFromMd = titleFromMdRaw ? toPlainTextForSearch(titleFromMdRaw) : ''
+    const titleNavPlain = toPlainTextForSearch(article.title)
+    const titleBlob = dedupeTitleBlob(titleNavPlain, titleFromMd)
     const aliasText = [
       ...mergedMeta.aliases,
       ...mergedMeta.keywords,
       ...mergedMeta.searchTerms,
     ].join(' ')
-    const titleWords = tokenizeForSearch(article.title)
+    const titleWords = tokenizeForSearch(titleBlob)
     const aliasWords = tokenizeForSearch(aliasText)
     const pathWords = tokenizeForSearch(path.replace(/\//g, ' '))
     const phrase = normalizeText(qTokens.join(' ')).replace(/\s+/g, ' ').trim()
-    const titleNorm = normalizeText(article.title)
+    const titleNorm = normalizeText(titleBlob)
     const aliasNorm = normalizeText(aliasText)
+    const titleAliasPathNorm = normalizeText(`${titleBlob} ${aliasText} ${path.replace(/\//g, ' ')}`)
+    const docAuthBroadSugg =
+      AUTH_LOGIN_INTENT_RE.test(titleAliasPathNorm) ||
+      CONNECT_INTENT_RE.test(titleAliasPathNorm) ||
+      OPEN_NAV_INTENT_RE.test(titleAliasPathNorm)
+    const docPakSugg = hasPakMarker(titleAliasPathNorm)
+
+    if (taskAuthPak) {
+      const titleNormForQual = normOneLine(toPlainTextForSearch(titleBlob))
+      const pathNormForQual = normOneLine(toPlainTextForSearch(path.replace(/\//g, ' ')))
+      const aliasLinesNorm = [...mergedMeta.aliases, ...mergedMeta.keywords, ...mergedMeta.searchTerms].map((x) =>
+        normOneLine(toPlainTextForSearch(x)),
+      )
+      const headingLinesNorm = extractHeadings(body).map((h) => normOneLine(toPlainTextForSearch(h)))
+      const qual = qualifyTaskAuthOnPakDocument({
+        titleNorm: titleNormForQual,
+        pathNorm: pathNormForQual,
+        aliasLinesNorm,
+        headingLinesNorm,
+      })
+      if (!qual.ok) continue
+    }
 
     let covered = 0
     let score = 0
     for (const qt of qTokens) {
-      if (tokenMatchesSomeWord(qt, titleWords)) {
-        score += 38
-        covered++
-      } else if (tokenMatchesSomeWord(qt, aliasWords)) {
-        score += 28
-        covered++
-      } else if (tokenMatchesSomeWord(qt, pathWords)) {
-        score += 20
+      let pts = 0
+      if (tokenMatchesSomeWord(qt, titleWords)) pts = 42
+      else if (tokenMatchesSomeWord(qt, aliasWords)) pts = 34
+      else if (tokenMatchesSomeWord(qt, pathWords)) pts = 24
+      else if (!taskAuthPak && isAuthRelatedQueryStem(qt) && docAuthBroadSugg) pts = 18
+      else if (!taskAuthPak && isPakRelatedQueryStem(qt) && docPakSugg) pts = 18
+      if (pts > 0) {
+        score += pts
         covered++
       }
     }
     if (covered === 0) continue
+    if (qTokens.length >= 2 && covered < qTokens.length) continue
     if (phrase.length >= 4 && titleNorm.includes(phrase)) score += 90
     else if (phrase.length >= 4 && aliasNorm.includes(phrase)) score += 54
     if (covered === qTokens.length && qTokens.length > 1) score += 25
-    // Небольшой бонус за наличие содержимого: выше "живые" статьи.
     if (body?.trim()) score += 4
 
     scored.push({
@@ -869,5 +1191,6 @@ export function suggestArticles(docsMap, query, limit = 6, sectionRootPath = nul
     })
   }
   scored.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'ru'))
-  return scored.slice(0, limit).map(({ score, ...rest }) => rest)
+  const cap = taskAuthPak ? Math.min(limit, 3) : limit
+  return scored.slice(0, cap).map(({ score, ...rest }) => rest)
 }

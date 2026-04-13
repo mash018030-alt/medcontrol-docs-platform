@@ -4,7 +4,8 @@ import { useDebouncedDocSearch } from '../../hooks/useDebouncedDocSearch'
 import GlobalSearchPanel from './GlobalSearchPanel'
 
 /**
- * Глобальный поиск в оверлее: тот же debounce, индекс и выдача, что на странице /search (без привязки к URL).
+ * Глобальный поиск в оверлее из шапки: подсказки и inline-выдача в модалке; Enter — /search?q=…
+ * Служебные строки под полем не показываются; область результатов со своим скроллом.
  */
 export default function GlobalSearchDialog({ open, onClose }) {
   const navigate = useNavigate()
@@ -15,7 +16,7 @@ export default function GlobalSearchDialog({ open, onClose }) {
   const {
     inputValue,
     setInputValue,
-    onEnter,
+    onEnter: flushQueryFromHook,
     suggestions,
     results,
     searchQ,
@@ -72,6 +73,15 @@ export default function GlobalSearchDialog({ open, onClose }) {
 
   const hintId = 'docs-global-search-dialog-hint'
 
+  const handleEnter = () => {
+    flushQueryFromHook()
+    const q = inputValue.trim()
+    if (q) {
+      navigate(`/search?q=${encodeURIComponent(q)}`)
+      onClose()
+    }
+  }
+
   return (
     <div
       className="docs-global-search-backdrop"
@@ -81,7 +91,7 @@ export default function GlobalSearchDialog({ open, onClose }) {
       }}
     >
       <div
-        className="docs-global-search-dialog"
+        className="docs-global-search-dialog docs-global-search-dialog--overlay-search"
         role="dialog"
         aria-modal="true"
         aria-label="Поиск по документации"
@@ -97,13 +107,14 @@ export default function GlobalSearchDialog({ open, onClose }) {
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="docs-global-search-dialog__body">
+        <div className="docs-global-search-dialog__body docs-global-search-dialog__body--overlay-search">
           <GlobalSearchPanel
+            variant="overlay"
             inputId="docs-global-search-input"
             inputRef={inputRef}
             inputValue={inputValue}
             onInputChange={setInputValue}
-            onEnter={onEnter}
+            onEnter={handleEnter}
             suggestions={suggestions}
             showSuggestionSection
             onSuggestionPick={(path) => {

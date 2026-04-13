@@ -3,6 +3,17 @@
  * Ключ — path статьи без .md.
  */
 export const searchMetadataByPath = {
+  '0_docs/1_Moblie/rabota_s_pak/articles/05_vhod_na_pak': {
+    aliases: [
+      'как авторизоваться на ПАК',
+      'авторизация на ПАК',
+      'как войти в ПАК',
+      'вход в ПАК',
+      'как зайти в ПАК',
+      'логин на ПАК',
+    ],
+    keywords: ['авторизация', 'вход', 'ПАК', 'войти', 'сеанс'],
+  },
   '0_docs/0_Cloud/3_medkabinet/articles/03_rabota_v_medkabinete': {
     aliases: [
       'как обработать осмотр',

@@ -7,7 +7,7 @@ function stringifyClass(className) {
 }
 
 /**
- * Обёртка для span из react-markdown: интерактивные подсказки [[a|b]] → .docs-inline-tip
+ * Обёртка для span из react-markdown: глоссарий и пояснения (.docs-inline-tip → MarkdownInlineTip)
  */
 export default function MarkdownSpan(props = {}) {
   const { className, children, node: _node, ...rest } = props

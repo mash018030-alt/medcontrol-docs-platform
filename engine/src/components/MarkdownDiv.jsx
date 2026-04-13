@@ -7,7 +7,7 @@ function stringifyClass(className) {
 }
 
 /**
- * Сырой HTML: div с .docs-inline-tip (редко). GFM-сноски после rehype-footnote-tooltips — span, через MarkdownSpan.
+ * Сырой HTML: div с .docs-inline-tip (редко) — через MarkdownSpan / MarkdownDiv.
  */
 export default function MarkdownDiv(props = {}) {
   const { className, children, node: _node, ...rest } = props

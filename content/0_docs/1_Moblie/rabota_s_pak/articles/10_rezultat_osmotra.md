@@ -89,7 +89,7 @@
 
 Дополнительно в Telegram можно получать QR-код на ЭПЛ, который сформируется после прохождения осмотра (если организация подключена к ЭПЛ).
 
-В уведомлении с ЭПЛ будет номер ЭПЛ, дата его создания, срок действия, номер ТС[^4], сам QR-код и ссылка на него.
+В уведомлении с ЭПЛ будет номер ЭПЛ, дата его создания, срок действия, номер ТС, сам QR-код и ссылка на него.
 
 ![07_telegram_uvedomlenie_epl_qr.png](/content/0_docs/1_Moblie/rabota_s_pak/images/10_rezultat_osmotra/07_telegram_uvedomlenie_epl_qr.png)
 
@@ -110,5 +110,3 @@
 При необходимости можно кликнуть на запись осмотра в общем списке и перейти к подробностям.
 
 ![11_kartochka_osmotra_podrobnosti.png](/content/0_docs/1_Moblie/rabota_s_pak/images/10_rezultat_osmotra/11_kartochka_osmotra_podrobnosti.png)
-
-[^4]: Транспортное средство.

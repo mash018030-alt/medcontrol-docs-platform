@@ -2,6 +2,10 @@ import { useState, useEffect, useRef } from 'react'
 import HighlightedText from './HighlightedText'
 
 /**
+ * inputAriaLabel — доступное имя поля (без дублирующего sr-only в label).
+ * indexLoading — aria-busy при загрузке индекса (оверлей без нижней строки статуса).
+ * wrapClassName — модификатор обёртки (стабильная геометрия оверлея).
+ *
  * @param {{
  *   id?: string,
  *   value: string,
@@ -12,7 +16,11 @@ import HighlightedText from './HighlightedText'
  *   placeholder?: string,
  *   showSuggestionSection?: boolean,
  *   'aria-describedby'?: string,
+ *   inputAriaLabel?: string,
+ *   indexLoading?: boolean,
+ *   wrapClassName?: string,
  *   inputRef?: import('react').RefObject<HTMLInputElement | null>,
+ *   suppressSuggestions?: boolean,
  * }} props
  */
 export default function SearchInput({
@@ -25,7 +33,11 @@ export default function SearchInput({
                                     placeholder = 'Поиск',
                                     showSuggestionSection = true,
                                     'aria-describedby': ariaDescribedBy,
+                                    inputAriaLabel,
+                                    indexLoading = false,
+                                    wrapClassName = '',
                                     inputRef,
+                                    suppressSuggestions = false,
                                   }) {
   const wrapRef = useRef(null)
   const [panelDismissed, setPanelDismissed] = useState(false)
@@ -47,16 +59,20 @@ export default function SearchInput({
   }, [suggestions, value, panelDismissed])
 
   const showSuggestions =
+    !suppressSuggestions &&
     !panelDismissed &&
     suggestions.length > 0 &&
     value.trim().length > 0
 
   const listId = `${id}-suggestions`
 
+  const wrapClass =
+    `docs-dashboard-search docs-search-input-wrap${wrapClassName ? ` ${wrapClassName}` : ''}`.trim()
+
   return (
-    <div ref={wrapRef} className="docs-dashboard-search docs-search-input-wrap">
+    <div ref={wrapRef} className={wrapClass}>
       <label className="docs-dashboard-search-label" htmlFor={id}>
-        <span className="docs-sr-only">Поиск по документации</span>
+        {!inputAriaLabel ? <span className="docs-sr-only">Поиск по документации</span> : null}
         <input
           ref={inputRef}
           id={id}
@@ -69,12 +85,15 @@ export default function SearchInput({
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault()
+              setPanelDismissed(true)
               onEnter?.()
             }
           }}
           autoComplete="off"
           enterKeyHint="search"
+          aria-label={inputAriaLabel || undefined}
           aria-describedby={ariaDescribedBy}
+          aria-busy={indexLoading || undefined}
           aria-autocomplete="list"
           aria-expanded={showSuggestions}
           aria-controls={showSuggestions ? listId : undefined}

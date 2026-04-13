@@ -424,88 +424,127 @@ main.docs-content .docs-article section.footnotes h2{
 }
 .docs-article-body section.footnotes .data-footnote-backref{font-size:.75rem}
 
-/* Инлайн-подсказки: [[термин|текст]] и GFM-сноски (панель сноски — fixed, ширина колонки) */
-.docs-article-body .docs-inline-tip:not(.docs-inline-tip--footnote),
-.docs-pdf-export .docs-inline-tip:not(.docs-inline-tip--footnote){
-  position:relative;
-  display:inline-flex;
-  align-items:baseline;
-  gap:0;
-  vertical-align:baseline;
-  max-width:100%;
+/* Затемнение при открытом тултипе (интерактивный режим; блокирующий вариант — touch) */
+.docs-doc-tooltip-overlay{
+  position:fixed;
+  inset:0;
+  z-index:74;
+  background:rgba(15,23,42,.36);
+  pointer-events:none;
+  animation:docsDocTooltipOverlayIn .18s ease-out;
 }
-/* Сноска: только компактная метка в потоке; межстрочный интервал не раздуваем */
-.docs-article-body .docs-inline-tip--footnote,
-.docs-pdf-export .docs-inline-tip--footnote{
+.docs-doc-tooltip-overlay--blocking{
+  pointer-events:auto;
+  cursor:default;
+}
+@keyframes docsDocTooltipOverlayIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+/* Инлайн-тултипы: глоссарий (пунктир на термине) и пояснения --note (иконка i, текст без подчёркивания) */
+.docs-article-body .docs-inline-tip,
+.docs-pdf-export .docs-inline-tip{
+  position:relative;
   display:inline;
   vertical-align:baseline;
+  max-width:100%;
   line-height:inherit;
-  max-width:100%;
-  margin-left:.06em;
 }
-.docs-article-body .docs-inline-tip--footnote .docs-inline-tip__term,
-.docs-pdf-export .docs-inline-tip--footnote .docs-inline-tip__term{
-  cursor:pointer;
-  display:inline;
-  font-size:.62em;
-  font-weight:600;
-  line-height:0;
-  vertical-align:super;
-  letter-spacing:-.02em;
-  color:var(--docs-temno-sinii);
-  text-decoration:none;
-  border-bottom:1px dotted color-mix(in srgb, var(--docs-temno-sinii) 42%, transparent);
-  padding:0 .04em;
-  margin:0;
-  position:relative;
-  top:-.03em;
-}
-.docs-article-body .docs-inline-tip--footnote .docs-inline-tip__term:hover,
-.docs-article-body .docs-inline-tip--footnote .docs-inline-tip__term:focus-visible{
-  color:var(--docs-ui-accent-hover);
-  border-bottom-color:var(--docs-ui-accent);
-}
-.docs-inline-tip:not(.docs-inline-tip--footnote) .docs-inline-tip__term{
+/* Глоссарий: только пунктир */
+.docs-article-body .docs-inline-tip--glossary .docs-inline-tip__term,
+.docs-pdf-export .docs-inline-tip--glossary .docs-inline-tip__term{
   cursor:help;
   text-decoration:underline;
   text-decoration-style:dotted;
-  text-underline-offset:.15em;
+  text-underline-offset:.18em;
+  text-decoration-thickness:1px;
+  text-decoration-color:color-mix(in srgb, currentColor 55%, transparent);
   color:inherit;
   font-weight:inherit;
 }
+/* Пояснения [[a|b]] / {i:"…"}: видимый текст без подчёркивания; триггер — только кнопка */
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__note-text,
+.docs-pdf-export .docs-inline-tip--note .docs-inline-tip__note-text{
+  display:inline;
+  text-decoration:none;
+  color:inherit;
+  font-weight:inherit;
+}
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__note-line,
+.docs-pdf-export .docs-inline-tip--note .docs-inline-tip__note-line{
+  display:inline;
+  white-space:normal;
+  vertical-align:baseline;
+}
+/* Только пояснения: «i» чуть выше базовой линии, плотнее к слову (как компактный надстрочный маркер) */
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__trigger,
+.docs-pdf-export .docs-inline-tip--note .docs-inline-tip__trigger{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  vertical-align:super;
+  margin:0;
+  margin-inline-start:.04em;
+  padding:0;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  line-height:1;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  transform:translateY(-0.1em);
+}
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__trigger-ring,
+.docs-pdf-export .docs-inline-tip--note .docs-inline-tip__trigger-ring{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:clamp(12px,.92em,14px);
+  height:clamp(12px,.92em,14px);
+  border-radius:50%;
+  border:1px solid color-mix(in srgb,#64748b 50%,transparent);
+  background:color-mix(in srgb,#f1f5f9 88%,transparent);
+  color:#475569;
+  box-sizing:border-box;
+}
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__trigger-i,
+.docs-pdf-export .docs-inline-tip--note .docs-inline-tip__trigger-i{
+  font-size:clamp(9px,.58em,11px);
+  font-weight:700;
+  font-style:italic;
+  font-family:Georgia,'Times New Roman',serif;
+  line-height:1;
+}
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__trigger:hover .docs-inline-tip__trigger-ring,
+.docs-article-body .docs-inline-tip--note .docs-inline-tip__trigger:focus-visible .docs-inline-tip__trigger-ring{
+  border-color:color-mix(in srgb,var(--docs-ui-accent) 65%,#94a3b8);
+  color:var(--docs-temno-sinii);
+  background:color-mix(in srgb,var(--docs-light-bg) 90%,#fff);
+}
+/* Сноски (отдельный пайплайн): не как глоссарий */
+.docs-article-body .docs-inline-tip--footnote .docs-inline-tip__term,
+.docs-pdf-export .docs-inline-tip--footnote .docs-inline-tip__term{
+  cursor:pointer;
+  text-decoration:none;
+  border-bottom:none;
+}
 .docs-inline-tip:focus{outline:none}
-.docs-inline-tip:focus-visible{
+.docs-inline-tip--glossary:focus-visible .docs-inline-tip__term{
   outline:2px solid var(--docs-ui-accent);
   outline-offset:2px;
   border-radius:2px;
 }
-/* Панель «облачко» — только для [[термин|подсказка]] */
-.docs-article-body .docs-inline-tip:not(.docs-inline-tip--footnote) .docs-inline-tip__panel,
-.docs-pdf-export .docs-inline-tip:not(.docs-inline-tip--footnote) .docs-inline-tip__panel{
-  position:absolute;
-  left:0;
-  top:calc(100% + .35rem);
-  z-index:60;
-  min-width:10rem;
-  max-width:min(22rem,calc(100vw - 2rem));
-  padding:.6rem .75rem;
-  font-size:.8125rem;
-  line-height:1.5;
-  color:#0f172a;
-  background:#fff;
-  border:1px solid #e1e7ef;
-  border-radius:10px;
-  box-shadow:0 8px 28px #0f172a14,0 0 0 1px #0f172a07;
-  text-align:left;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:opacity .14s ease,visibility .14s ease;
-  overflow-wrap:break-word;
-  word-break:break-word;
+.docs-inline-tip--note .docs-inline-tip__trigger:focus-visible{
+  outline:none;
 }
-/* Панель сноски до расчёта JS: скрыта без «занимания» строк (не PDF / не mc_pdf) */
-body:not(:has(.docs-pdf-export)) .docs-layout:not(.docs-layout--mc-pdf) .docs-article-body .docs-inline-tip--footnote .docs-inline-tip__panel--footnote:not(.docs-inline-tip__panel--footnote-float){
+.docs-inline-tip--note .docs-inline-tip__trigger:focus-visible .docs-inline-tip__trigger-ring{
+  outline:2px solid var(--docs-ui-accent);
+  outline-offset:2px;
+}
+
+/* Панель до расчёта float: не ломает поток строки */
+body:not(:has(.docs-pdf-export)) .docs-layout:not(.docs-layout--mc-pdf) .docs-article-body .docs-inline-tip__panel--doc:not(.docs-inline-tip__panel--float){
   position:absolute;
   left:0;
   top:0;
@@ -520,16 +559,17 @@ body:not(:has(.docs-pdf-export)) .docs-layout:not(.docs-layout--mc-pdf) .docs-ar
   border:none;
   padding:0;
 }
-.docs-article-body .docs-inline-tip__panel--footnote-float{
+
+.docs-article-body .docs-inline-tip__panel--float{
   display:block;
   height:auto;
   min-height:0;
-  padding:.9rem 1.05rem;
+  padding:.85rem 1rem 1rem;
   font-size:.875rem;
   line-height:1.55;
-  max-width:none;
+  max-width:min(22rem,calc(100vw - 2rem));
   color:#0f172a;
-  background:#fafbfc;
+  background:#fff;
   border:1px solid #dbe1ea;
   border-radius:12px;
   box-shadow:0 14px 42px #0f172a18,0 0 0 1px #0f172a06;
@@ -543,128 +583,134 @@ body:not(:has(.docs-pdf-export)) .docs-layout:not(.docs-layout--mc-pdf) .docs-ar
   opacity:0;
   visibility:hidden;
   pointer-events:none;
-  transition:opacity .14s ease,visibility .14s ease;
+  transition:opacity .16s ease,visibility .16s ease;
+  --docs-tip-caret-size:7px;
 }
-.docs-inline-tip__panel--footnote-float > *:last-child{
-  margin-bottom:0;
-}
-.docs-inline-tip__panel--footnote .docs-inline-tip__fn-p{
+.docs-inline-tip__panel-title{
   display:block;
-  margin:.35em 0 0;
-  font-size:inherit;
-  line-height:inherit;
+  font-weight:700;
+  font-size:.94rem;
+  color:#0f172a;
+  margin:0 0 .4rem;
+  line-height:1.3;
 }
-.docs-inline-tip__panel--footnote .docs-inline-tip__fn-p:first-child{
-  margin-top:0;
+.docs-inline-tip__panel-desc{
+  display:block;
+  margin:0;
+  font-size:.875rem;
+  line-height:1.55;
+  color:#334155;
 }
-@media (hover:hover) and (pointer:fine){
-  .docs-inline-tip:not(.docs-inline-tip--footnote):hover .docs-inline-tip__panel,
-  .docs-inline-tip:not(.docs-inline-tip--footnote):focus-within .docs-inline-tip__panel{
-    opacity:1;
-    visibility:visible;
-    pointer-events:auto;
-  }
+/* Стрелка к термину: снизу панели при показе под термином */
+.docs-inline-tip__panel--float.docs-inline-tip__panel--below::before{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:calc(-1 * var(--docs-tip-caret-size) + 1px);
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:var(--docs-tip-caret-size) solid transparent;
+  border-right:var(--docs-tip-caret-size) solid transparent;
+  border-bottom:var(--docs-tip-caret-size) solid #dbe1ea;
+  pointer-events:none;
 }
-.docs-inline-tip--open .docs-inline-tip__panel{
+.docs-inline-tip__panel--float.docs-inline-tip__panel--below::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:calc(-1 * var(--docs-tip-caret-size) + 2px);
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:calc(var(--docs-tip-caret-size) - 1px) solid transparent;
+  border-right:calc(var(--docs-tip-caret-size) - 1px) solid transparent;
+  border-bottom:calc(var(--docs-tip-caret-size) - 1px) solid #fff;
+  pointer-events:none;
+}
+.docs-inline-tip__panel--float.docs-inline-tip__panel--above::before{
+  content:'';
+  position:absolute;
+  left:50%;
+  bottom:calc(-1 * var(--docs-tip-caret-size) + 1px);
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:var(--docs-tip-caret-size) solid transparent;
+  border-right:var(--docs-tip-caret-size) solid transparent;
+  border-top:var(--docs-tip-caret-size) solid #dbe1ea;
+  pointer-events:none;
+}
+.docs-inline-tip__panel--float.docs-inline-tip__panel--above::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  bottom:calc(-1 * var(--docs-tip-caret-size) + 2px);
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:calc(var(--docs-tip-caret-size) - 1px) solid transparent;
+  border-right:calc(var(--docs-tip-caret-size) - 1px) solid transparent;
+  border-top:calc(var(--docs-tip-caret-size) - 1px) solid #fff;
+  pointer-events:none;
+}
+
+.docs-inline-tip--open .docs-inline-tip__panel--float{
   opacity:1;
   visibility:visible;
   pointer-events:auto;
 }
-/*
- * Сноска: sr-only правило выше по специфичности бьёт .docs-inline-tip--open, пока нет
- * .docs-inline-tip__panel--footnote-float (на кадр или если расчёт fixed отложился).
- */
-body:not(:has(.docs-pdf-export))
-  .docs-layout:not(.docs-layout--mc-pdf)
-  .docs-article-body
-  .docs-inline-tip--footnote.docs-inline-tip--open
-  .docs-inline-tip__panel--footnote:not(.docs-inline-tip__panel--footnote-float){
-  position:fixed;
-  left:50%;
-  top:38%;
-  transform:translate(-50%,-50%);
-  width:min(22rem,calc(100vw - 2rem));
-  max-height:min(440px,48vh);
-  height:auto;
-  margin:0;
-  overflow:auto;
-  clip:auto !important;
-  border:1px solid #dbe1ea;
-  border-radius:12px;
-  padding:.9rem 1.05rem;
-  font-size:.875rem;
-  line-height:1.55;
-  color:#0f172a;
-  background:#fafbfc;
-  box-shadow:0 14px 42px #0f172a18,0 0 0 1px #0f172a06;
-  z-index:75;
-  opacity:1 !important;
-  visibility:visible !important;
-  pointer-events:auto !important;
-}
-/* PDF / печать: текст подсказки всегда виден; простые [[a|b]] — в скобках у термина */
+
+/* PDF / печать: термин и пояснение в одной строке */
 .docs-layout--mc-pdf .docs-inline-tip,
 .docs-pdf-export .docs-inline-tip{
   position:static;
   display:inline;
   vertical-align:baseline;
 }
-.docs-layout--mc-pdf .docs-inline-tip--footnote,
-.docs-pdf-export .docs-inline-tip--footnote{
-  display:inline;
-  margin:0;
-  padding:0;
-  border:none;
-}
-.docs-layout--mc-pdf .docs-inline-tip__panel,
-.docs-pdf-export .docs-inline-tip__panel{
-  position:static;
-  opacity:1!important;
-  visibility:visible!important;
-  max-height:none;
-  overflow:visible;
-  box-shadow:none;
-  border:none;
-  padding:0;
-  min-width:0;
-  font-size:.8125rem!important;
-  line-height:1.5!important;
-  color:#475569!important;
-  pointer-events:none;
-}
-.docs-layout--mc-pdf .docs-inline-tip__panel:not(.docs-inline-tip__panel--footnote),
-.docs-pdf-export .docs-inline-tip__panel:not(.docs-inline-tip__panel--footnote){
-  display:inline;
-  margin-left:.25em;
-}
-.docs-layout--mc-pdf .docs-inline-tip__panel:not(.docs-inline-tip__panel--footnote)::before,
-.docs-pdf-export .docs-inline-tip__panel:not(.docs-inline-tip__panel--footnote)::before{
-  content:'(';
-}
-.docs-layout--mc-pdf .docs-inline-tip__panel:not(.docs-inline-tip__panel--footnote)::after,
-.docs-pdf-export .docs-inline-tip__panel:not(.docs-inline-tip__panel--footnote)::after{
-  content:')';
-}
-.docs-layout--mc-pdf .docs-inline-tip--footnote .docs-inline-tip__term,
-.docs-pdf-export .docs-inline-tip--footnote .docs-inline-tip__term{
-  display:inline;
-  font-size:.85em!important;
-  font-weight:600;
-  margin-right:.35rem;
-}
-.docs-layout--mc-pdf .docs-inline-tip__panel--footnote,
-.docs-pdf-export .docs-inline-tip__panel--footnote{
-  display:block;
+.docs-layout--mc-pdf .docs-inline-tip__panel--doc,
+.docs-pdf-export .docs-inline-tip__panel--doc{
   position:static!important;
   left:auto!important;
   top:auto!important;
   width:auto!important;
   height:auto!important;
+  max-height:none!important;
   margin:0!important;
+  padding:0!important;
   clip:auto!important;
   clip-path:none!important;
   overflow:visible!important;
-  max-height:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  display:inline!important;
+  border:none!important;
+  box-shadow:none!important;
+  vertical-align:baseline;
+}
+.docs-layout--mc-pdf .docs-inline-tip__panel-title,
+.docs-pdf-export .docs-inline-tip__panel-title{
+  display:none!important;
+}
+.docs-layout--mc-pdf .docs-inline-tip__panel-desc,
+.docs-pdf-export .docs-inline-tip__panel-desc{
+  display:inline!important;
+  font-size:.8125rem!important;
+  line-height:1.5!important;
+  color:#475569!important;
+}
+.docs-layout--mc-pdf .docs-inline-tip__panel-desc::before,
+.docs-pdf-export .docs-inline-tip__panel-desc::before{
+  content:' (';
+}
+.docs-layout--mc-pdf .docs-inline-tip__panel-desc::after,
+.docs-pdf-export .docs-inline-tip__panel-desc::after{
+  content:')';
+}
+.docs-layout--mc-pdf .docs-inline-tip--note .docs-inline-tip__trigger,
+.docs-pdf-export .docs-inline-tip--note .docs-inline-tip__trigger{
+  display:none!important;
 }
 
 .docs-pdf-export h1,.docs-pdf-export h2,.docs-pdf-export h3,.docs-pdf-export h4,.docs-pdf-export h5,.docs-pdf-export h6{color:#000!important}
@@ -1665,6 +1711,63 @@ main.docs-content .docs-article .docs-manual-footnotes__title{
   margin-bottom:1rem;
 }
 
+/* Оверлей из шапки: стабильная модалка, скролл только в зоне результатов, без нижних status-row */
+.docs-global-search-dialog--overlay-search{
+  max-height:min(85vh,900px);
+  min-height:min(32vh,280px);
+  min-width:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.docs-global-search-dialog--overlay-search .docs-global-search-dialog__body--overlay-search{
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  overflow:visible;
+  display:flex;
+  flex-direction:column;
+  padding:1rem 1.25rem 1.25rem;
+}
+.docs-global-search-panel--overlay{
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  gap:0.75rem;
+}
+.docs-global-search-panel--overlay__chrome{
+  flex:0 0 auto;
+  position:relative;
+  z-index:3;
+  min-width:0;
+  overflow:visible;
+}
+.docs-global-search-panel--overlay__chrome .docs-dashboard-search{
+  margin-bottom:0;
+}
+.docs-global-search-panel--overlay__results{
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+.docs-global-search-panel--overlay__results .docs-search-results,
+.docs-global-search-panel--overlay__results .docs-search-empty{
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.docs-dashboard-search--overlay-dialog{
+  position:relative;
+  z-index:2;
+  margin-bottom:0;
+}
+
 /* Главная платформы (`/` и `/safe-mobile`): нейтральные серые вкладки переключения продуктов в шапке */
 .docs-layout--platform-home:not(.docs-layout--mc-pdf) .docs-header-tab--active{
   color:#0f172a;
@@ -1797,20 +1900,50 @@ main.docs-content .docs-article .docs-manual-footnotes__title{
 
 /* /documentation/mobile — список тем как у .docs-section-landing-nav на /documentation/cloud */
 
-/* /documentation — выбор продукта (MC Cloud / MC Mobile) */
+/* /documentation — выбор продукта: ширина колонки как у /news (max-width .docs-main 1400px + padding .docs-content) */
 .docs-dashboard--product-picker .docs-dashboard-page-title{
-  margin-bottom:1.25rem;
+  margin-bottom:1rem;
+}
+.docs-dashboard-product-picker__search{
+  width:100%;
+  max-width:none;
+  margin-bottom:1.75rem;
+}
+.docs-dashboard--product-picker .docs-dashboard-product-picker__search .docs-dashboard-search{
+  margin-bottom:0;
+}
+.docs-dashboard--product-picker .docs-dashboard-product-picker__search .docs-dashboard-search-input{
+  font-size:1.0625rem;
+  padding-top:1rem;
+  padding-bottom:1rem;
+  padding-left:1.25rem;
+  padding-right:3.25rem;
+  border-radius:18px;
+  box-shadow:0 1px 2px rgb(15 23 42 / 0.06);
+}
+.docs-dashboard--product-picker .docs-dashboard-product-picker__search .docs-dashboard-search-icon{
+  right:1.15rem;
 }
 .docs-dashboard-product-picker__grid{
   display:grid;
   grid-template-columns:1fr;
   gap:1rem;
-  max-width:56rem;
+  width:100%;
+  max-width:none;
 }
 @media (min-width:700px){
   .docs-dashboard-product-picker__grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:1.25rem;
+  }
+}
+@media (min-width:1200px){
+  .docs-dashboard-product-picker__grid{
+    gap:1.5rem;
+  }
+  .docs-dashboard-product-picker__card{
+    min-height:8.5rem;
+    padding:1.5rem 1.35rem;
   }
 }
 .docs-dashboard-product-picker__card{

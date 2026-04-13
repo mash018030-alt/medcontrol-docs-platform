@@ -4,6 +4,9 @@ import { useLayoutEffect, useState } from 'react'
 function tocHeadingVisibleText(el) {
   const clone = el.cloneNode(true)
   clone.querySelectorAll('.docs-markdown-heading__anchor').forEach((n) => n.remove())
+  /* Панели и кнопки пояснений в заголовке не должны попадать в подпись ТОС */
+  clone.querySelectorAll('.docs-inline-tip__panel').forEach((n) => n.remove())
+  clone.querySelectorAll('.docs-inline-tip__trigger').forEach((n) => n.remove())
   return (clone.textContent || '').replace(/\s+/g, ' ').trim()
 }
 
