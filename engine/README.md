@@ -2,7 +2,11 @@
 
 Локальный прототип на React + Vite. Шапка, левое меню разделов, статья по центру, оглавление справа, навигация «Предыдущая / Следующая».
 
-**Что где лежит:** этот каталог (`engine/`) — **код движка** сайта. Тексты статей и медиа для читателя — в корневом каталоге репозитория **`../content/`**. После **`npm install`** создаётся связь **`public/content/`** → **`../content`** (скрипт **`scripts/ensure-content-link.cjs`**); так Vite отдаёт URL **`/content/…`**. Регламенты про сам движок (PDF, таблицы, CI) — в **`engine-docs/`**; **актуальное поведение и инварианты** после правок кода сводятся в **[`engine-docs/IMPLEMENTATION-REGISTRY.md`](engine-docs/IMPLEMENTATION-REGISTRY.md)**. Обзор по репозиторию: **[`repo-docs/REPO-LAYOUT.md`](repo-docs/REPO-LAYOUT.md)**.
+**Шпаргалка, куда смотреть:** про **код и поведение движка** (React/Vite, PDF, что не ломать) — **[`engine-docs/`](engine-docs/)** и **[`engine-docs/IMPLEMENTATION-REGISTRY.md`](engine-docs/IMPLEMENTATION-REGISTRY.md)**; про **устройство репозитория** (папки, CI, обзор) — **[`repo-docs/`](repo-docs/)**, в т.ч. **[`repo-docs/REPO-LAYOUT.md`](repo-docs/REPO-LAYOUT.md)**; про **контент MedControl и границу «статьи ↔ движок»** — **[`../content/repo_docs/`](../content/repo_docs/)** (см. **[`../content/repo_docs/REPO_STRUCTURE.md`](../content/repo_docs/REPO_STRUCTURE.md)**).
+
+**Канон:** всё, что описывает **работу и инварианты движка** (как ведёт себя сайт, что не ломать при правках кода), оформляем в **`engine-docs/`** и при существенных изменениях поведения сверяемся / обновляем **[`IMPLEMENTATION-REGISTRY.md`](engine-docs/IMPLEMENTATION-REGISTRY.md)**. **`repo-docs/`** — про **карту репозитория и процессы** (не дублировать там технические регламенты поведения движка — их место в **`engine-docs/`**).
+
+**Что где лежит:** этот каталог (`engine/`) — **код движка** сайта. Тексты статей и медиа для читателя — в корневом каталоге репозитория **`../content/`**. После **`npm install`** скрипт **`scripts/ensure-public-assets.cjs`**: связь **`public/content/`** → **`../content`** (URL **`/content/…`**) и **копия** **`../content/previous_versions/`** → **`public/previous_versions/`** (URL **`/previous_versions/…`** — архив версий документации). Регламенты про сам движок (PDF, таблицы, CI) — в **`engine-docs/`**; **актуальное поведение и инварианты** после правок кода сводятся в **[`engine-docs/IMPLEMENTATION-REGISTRY.md`](engine-docs/IMPLEMENTATION-REGISTRY.md)**. Обзор по репозиторию: **[`repo-docs/REPO-LAYOUT.md`](repo-docs/REPO-LAYOUT.md)**.
 
 ## Контент
 
@@ -47,7 +51,7 @@ Markdown лежит в **`../content/`** (в движке — **`public/content/
 
 ## Служебные заметки для разработчиков
 
-Внутренние how-to про движок (не контент сайта): **[`engine-docs/README.md`](engine-docs/README.md)**.
+Точка входа по движку (не пользовательские статьи): **[`engine-docs/README.md`](engine-docs/README.md)**. Регламенты поведения движка — только в **`engine-docs/`**; **`repo-docs/`** — обзор репозитория и смежные заметки.
 
 ## Сборка статики
 

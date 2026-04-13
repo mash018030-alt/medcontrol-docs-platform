@@ -1,6 +1,6 @@
 # MedControl — контент документации
 
-Каталог со статьями (Markdown), изображениями и служебными файлами для сайта документации MedControl. В репозитории платформы лежит **в корне** как **`content/`**; движок (Vite) подключает его как **`engine/public/content/`** (см. **`engine/scripts/ensure-content-link.cjs`**).
+Каталог со статьями (Markdown), изображениями и служебными файлами для сайта документации MedControl. В репозитории платформы лежит **в корне** как **`content/`**; движок (Vite) подключает его как **`engine/public/content/`** и копирует **`previous_versions/`** в **`engine/public/previous_versions/`** (см. **`engine/scripts/ensure-public-assets.cjs`**).
 
 Целевое дерево контента описано в **[repo_docs/REPO_STRUCTURE.md](repo_docs/REPO_STRUCTURE.md)** (префикс `docs/`, `news/`, словарь имён). Пока перестройка не завершена, структура может ещё совпадать со старым видом под `public/content/` в движке.
 
@@ -15,6 +15,7 @@
 | [repo_docs/DOCUMENTATION-CLOUD-HUB-SNAPSHOT.md](repo_docs/DOCUMENTATION-CLOUD-HUB-SNAPSHOT.md) | **Снимок страницы** `/documentation/cloud` (текст + PNG в `repo_docs/snapshots/`, откат по git/описанию) |
 | [repo_docs/REFERENCES.md](repo_docs/REFERENCES.md) | **Каталог `references/`:** PDF, экспорты руководств, палитра в `docs-brand/`, скрипт HTML→MD (не страницы сайта) |
 | [repo_docs/OBSHEE_CONTENT_SNAPSHOT.md](repo_docs/OBSHEE_CONTENT_SNAPSHOT.md) | Снимок структуры контента раздела «Общее» и связь с разводящей в движке |
+| [previous_versions/README.md](previous_versions/README.md) | **Архив версий документации** (`docVer`): снимки статей; не путать с актуальными статьями в **`0_docs/`** |
 | [references/README.md](references/README.md) | Краткий указатель: куда смотреть описание папки `references/` |
 | `images/dashboards/0_main/*.png` | Иконки карточек разделов на главном дашборде «Документация» (`admin.png`, `glossary.png`, `main.png`, `medadmin.png`, `medcab.png`); в движке путь вида `/content/images/dashboards/0_main/<файл>.png`. Папки превью разводящих **`Obshee/`** и **`admin/`** удалены — старый карточный UI не используется (см. `engine/engine-docs/OBSHEE-LANDING-SNAPSHOT.md`). |
 | `images/logo/logo_3.png` | Логотип платформы; в движке: `/content/images/logo/logo_3.png` |

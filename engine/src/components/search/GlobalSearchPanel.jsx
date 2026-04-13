@@ -48,6 +48,7 @@ export default function GlobalSearchPanel({
       results={results}
       query={searchQ}
       showSectionLabel={showSectionLabelInResults}
+      showResultCount={!isOverlay}
     />
   ) : null
 

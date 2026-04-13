@@ -1,4 +1,4 @@
-# Проверки движка на PR (и вручную). Контент — корневой каталог `content/`; для Vite после npm ci создаётся связь `engine/public/content` (см. ensure-content-link.cjs).
+# Проверки движка на PR (и вручную). Контент — корневой каталог `content/`; для Vite после npm ci создаётся связь `engine/public/content` (см. ensure-public-assets.cjs).
 name: CI
 
 on:

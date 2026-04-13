@@ -1,7 +1,7 @@
 import { findAndReplace } from 'hast-util-find-and-replace'
 import { convertElement } from 'hast-util-is-element'
 import { h } from 'hastscript'
-import glossary from './data/docsGlossary.json'
+import glossary from '../../content/0_docs/0_Cloud/0_glossariy/docs-glossary.json'
 
 function hasDomClass(el, name) {
   if (el?.type !== 'element') return false
@@ -40,7 +40,7 @@ function buildGlossaryPattern(terms) {
 }
 
 /**
- * Подсвечивает термины из docsGlossary.json интерактивными тултипами (.docs-inline-tip--glossary).
+ * Подсвечивает термины из content/0_docs/0_Cloud/0_glossariy/docs-glossary.json интерактивными тултипами (.docs-inline-tip--glossary).
  * Запускать после rehypeInlineTooltip; не трогает code/pre/a, заголовки h1–h6 и уже размеченные подсказки.
  */
 export function rehypeApplyGlossary() {

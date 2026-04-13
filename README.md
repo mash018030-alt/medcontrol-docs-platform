@@ -7,7 +7,7 @@
 | **`content/`** | Статьи, медиа, новости, **`references/`**. [Подробнее →](content/README.md) |
 | **`engine/`** | Код сайта (React + Vite), PDF-сервис, регламенты движка (**`engine/engine-docs/`**). Палитра и бренд в контенте: **`content/repo_docs/brand/`**, **`content/references/docs-brand/`**. [Подробнее →](engine/README.md) |
 
-**Быстрый старт:** `cd engine && npm install && npm run dev` (Node **20**). После установки создаётся связь **`engine/public/content/`** → **`../content`** (скрипт **`engine/scripts/ensure-content-link.cjs`**).
+**Быстрый старт:** `cd engine && npm install && npm run dev` (Node **20**). После установки создаётся связь **`engine/public/content/`** → **`../content`** (скрипт **`engine/scripts/ensure-public-assets.cjs`**).
 
 Метадокументация репозитория (бриф, контекст, шпаргалка по дереву, настройки агента Cursor): **[`engine/repo-docs/README.md`](engine/repo-docs/README.md)**.
 

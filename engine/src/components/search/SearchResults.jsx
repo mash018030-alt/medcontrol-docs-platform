@@ -1,8 +1,23 @@
 import { useState, useEffect } from 'react'
 import SearchResultItem from './SearchResultItem'
 
-/** @param {{ results: { path: string, title: string, sectionTitle: string, snippet: string, score: number }[], query: string, showSectionLabel?: boolean }} props */
-export default function SearchResults({ results, query, showSectionLabel = true }) {
+/**
+ * showResultCount: на странице /search — строка «Найдено: N»; в overlay шапки — false: в DOM нет ни `<p>`, ни
+ * sr-only (иначе возможен «фантомный» ряд из-за clip/позиционирования); число передаётся в aria-label списка.
+ *
+ * @param {{
+ *   results: { path: string, title: string, sectionTitle: string, snippet: string, score: number }[],
+ *   query: string,
+ *   showSectionLabel?: boolean,
+ *   showResultCount?: boolean,
+ * }} props
+ */
+export default function SearchResults({
+  results,
+  query,
+  showSectionLabel = true,
+  showResultCount = true,
+}) {
   const [openId, setOpenId] = useState(null)
   const q = query.trim()
 
@@ -23,12 +38,21 @@ export default function SearchResults({ results, query, showSectionLabel = true 
     )
   }
 
+  const listAriaLabel =
+    !showResultCount && results.length > 0
+      ? `Результаты поиска, найдено: ${results.length}`
+      : undefined
+
   return (
-    <div className="docs-search-results">
-      <p className="docs-search-count" aria-live="polite">
-        Найдено: {results.length}
-      </p>
-      <ul className="docs-search-results-list">
+    <div
+      className={`docs-search-results${!showResultCount ? ' docs-search-results--no-count-row' : ''}`}
+    >
+      {showResultCount ? (
+        <p className="docs-search-count" aria-live="polite">
+          Найдено: {results.length}
+        </p>
+      ) : null}
+      <ul className="docs-search-results-list" aria-label={listAriaLabel}>
         {results.map((r) => (
           <li key={r.path}>
             <SearchResultItem

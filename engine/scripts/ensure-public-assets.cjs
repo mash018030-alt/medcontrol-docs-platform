@@ -1,7 +1,12 @@
 /**
- * Связывает engine/public/content → корневой каталог content/ репозитория.
- * Нужен для Vite (URL /content/…). На Windows — junction, на Unix — symlink на каталог.
+ * Подготовка публичных путей Vite под `engine/public/`:
+ * 1) Связывает engine/public/content → корневой каталог content/ (URL /content/…).
+ *    На Windows — junction, на Unix — symlink.
+ * 2) Копирует content/previous_versions → engine/public/previous_versions (URL /previous_versions/…).
+ *    Копирование, не symlink: так надёжнее для vite build на Windows (см. engine-docs).
  * Запуск: postinstall, predev, prebuild (см. package.json).
+ *
+ * Ранее: ensure-content-link.cjs (имя сужало смысл до «только content»).
  */
 const fs = require('fs')
 const path = require('path')
@@ -37,7 +42,7 @@ function pointsToContentRoot() {
 
 function main() {
   if (!fs.existsSync(contentRoot)) {
-    console.error('ensure-content-link: нет каталога', contentRoot)
+    console.error('ensure-public-assets: нет каталога', contentRoot)
     process.exit(1)
   }
 
@@ -49,7 +54,7 @@ function main() {
     const st = fs.lstatSync(linkPath)
     if (st.isDirectory() && !st.isSymbolicLink()) {
       console.error(
-        'ensure-content-link: уже есть обычная папка',
+        'ensure-public-assets: уже есть обычная папка',
         linkPath,
         '— удалите её вручную (должна быть ссылка на',
         contentRoot + ')',
@@ -69,10 +74,26 @@ function main() {
       fs.symlinkSync(absContent, linkPath, 'dir')
     }
   } catch (e) {
-    console.error('ensure-content-link: не удалось создать ссылку:', e.message)
+    console.error('ensure-public-assets: не удалось создать ссылку:', e.message)
     process.exit(1)
   }
-  console.log('ensure-content-link:', linkPath, '→', absContent)
+  console.log('ensure-public-assets:', linkPath, '→', absContent)
+}
+
+function copyPreviousVersionsIntoPublic() {
+  const src = path.join(repoRoot, 'content', 'previous_versions')
+  const dest = path.join(__dirname, '../public/previous_versions')
+  if (!fs.existsSync(src)) {
+    if (fs.existsSync(dest)) {
+      fs.rmSync(dest, { recursive: true, force: true })
+      console.log('ensure-public-assets: removed', dest, '(нет', src + ')')
+    }
+    return
+  }
+  fs.rmSync(dest, { recursive: true, force: true })
+  fs.cpSync(src, dest, { recursive: true })
+  console.log('ensure-public-assets: previous_versions', src, '→', dest)
 }
 
 main()
+copyPreviousVersionsIntoPublic()

@@ -6,7 +6,7 @@
 |------|---------|
 | **`content/`** | Корневой каталог **пользовательского контента**: `.md` (`0_docs/…`), картинки, `references/`, новости. **Источник правды** для текстов сайта. |
 | **`engine/`** | Веб-приложение (React + Vite): UI, роутинг, поиск, сборка. Это **движок**, не папка со статьями для читателя. |
-| **`engine/public/content/`** | Связь (junction/symlink) на **`../content`**, создаётся **`npm install`** / **`ensure-content-link.cjs`**. Нужна Vite для URL `/content/…`. В git не хранится (см. **`engine/.gitignore`**). |
+| **`engine/public/content/`** | Связь (junction/symlink) на **`../content`**, создаётся **`npm install`** / **`ensure-public-assets.cjs`**. Нужна Vite для URL `/content/…`. В git не хранится (см. **`engine/.gitignore`**). |
 | **`engine/engine-docs/`** | Служебные **markdown-заметки только про движок** (PDF, таблицы, деплой). **Не** попадают на сайт и **не** в поиск по статьям. Имя папки намеренно не `docs`, чтобы не смешивать с материалами в **`content/`**. |
 | **`content/repo_docs/`** | Служебная документация репозитория контента (описания, REFERENCES, снимки); подпапка **`brand/`** — **`theme.css`** (продуктовые цвета и шрифты MedControl). Не статьи сайта. |
 | **`content/references/docs-brand/`** | Текстовый **референс палитры** (Markdown в **`colors/`**): согласование с дизайном; ветка **`references/`** не сканируется как статьи. |
@@ -25,7 +25,7 @@
 | **`content/references/`** | «References» ассоциируется со списком литературы; здесь **эталоны, PDF, экспорты руководств** для сверки. | Переименование = массовая правка путей в контенте. Описание содержимого — **`content/repo_docs/REFERENCES.md`**; в **`references/README.md`** — короткий указатель. |
 | **`content/references/docs-brand/`** | Палитра и пояснения для UI доков (Markdown), не статьи для читателя. | См. **[`../../content/references/docs-brand/README.md`](../../content/references/docs-brand/README.md)**. |
 | **`content/repo_docs/brand/`** | CSS-тема для браузера. | См. **[`../../content/repo_docs/brand/README.md`](../../content/repo_docs/brand/README.md)**. |
-| **`engine/public/`** (стандарт Vite) | Статика движка: иконки, архив **`previous_versions/`**, связь **`content/`** (см. выше). | Не трогать без нужды: конвенция фреймворка. |
+| **`engine/public/`** (стандарт Vite) | Статика движка: иконки; **копия** **`previous_versions/`** из **`content/previous_versions/`** (скрипт `ensure-public-assets.cjs`); junction **`content/`** → **`public/content`**. | В git не коммитить **`public/content`** и **`public/previous_versions`** — генерируются локально/в CI. |
 | **`engine/archive/`** | **История миграций**, не актуальный код (снимки этапа разделения репозиториев). | См. **`engine/archive/migration/README.md`**. |
 | **`engine/repo-docs/`** (`brief.md`, `CONTEXT.md`, …) | Метадокументация репозитория и настройки агента; не путать с пользовательским контентом. | Индекс: **[`README.md`](README.md)** в этой папке; корневой **[`../../README.md`](../../README.md)** — точка входа в репо. |
 

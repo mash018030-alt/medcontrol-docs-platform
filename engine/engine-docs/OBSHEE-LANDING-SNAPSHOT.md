@@ -76,7 +76,7 @@
 
 Для путей, которых нет в таблице, в коде есть запасной шаблон: `Obshee/<последний-сегмент-пути>.png` (на случай расширения списка плиток).
 
-**Вспомогательные скрипты** (исторически): `obshee-9-normalize-width.cjs` и `rebuild-obshee-9-preview.cjs` **удалены**; остаётся при необходимости `split-obshee-guide.cjs`.
+**Вспомогательные скрипты** (исторически): `obshee-9-normalize-width.cjs`, `rebuild-obshee-9-preview.cjs` и `split-obshee-guide.cjs` **удалены** (восстановление — из git history). Актуальный перечень утилит — **`engine/scripts/README.md`**.
 
 ---
 

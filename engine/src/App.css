@@ -1759,8 +1759,13 @@ main.docs-content .docs-article .docs-manual-footnotes__title{
 .docs-global-search-panel--overlay__results .docs-search-results,
 .docs-global-search-panel--overlay__results .docs-search-empty{
   max-width:100%;
+  margin-top:0;
+  padding-top:0;
   overflow-wrap:anywhere;
   word-break:break-word;
+}
+.docs-search-results--no-count-row .docs-search-results-list{
+  margin-top:0;
 }
 .docs-dashboard-search--overlay-dialog{
   position:relative;

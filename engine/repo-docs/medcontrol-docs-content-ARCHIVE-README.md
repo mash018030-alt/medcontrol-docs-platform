@@ -1,6 +1,6 @@
 # MedControl — контент документации (архив)
 
-> **Репозиторий архивный.** С **2026** единый **источник правды** для текстов, изображений и новостей — репозиторий платформы **[medcontrol-docs-platform](https://github.com/mash018030-alt/medcontrol-docs-platform)** (каталог **`content/`** в корне). Движок подключает его как **`engine/public/content/`** (связь создаётся скриптом **`engine/scripts/ensure-content-link.cjs`**).
+> **Репозиторий архивный.** С **2026** единый **источник правды** для текстов, изображений и новостей — репозиторий платформы **[medcontrol-docs-platform](https://github.com/mash018030-alt/medcontrol-docs-platform)** (каталог **`content/`** в корне). Движок подключает его как **`engine/public/content/`** (связь создаётся скриптом **`engine/scripts/ensure-public-assets.cjs`**).
 
 Не используйте этот репозиторий для текущих правок документации. Снимок здесь сохранён для истории, старых ссылок и сравнения.
 

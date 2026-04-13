@@ -15,4 +15,4 @@
 | Снимок хаба **MC Cloud** (`/documentation/cloud`) | В **`content/repo_docs/`**: [**`DOCUMENTATION-CLOUD-HUB-SNAPSHOT.md`**](../../content/repo_docs/DOCUMENTATION-CLOUD-HUB-SNAPSHOT.md) + PNG в **`content/repo_docs/snapshots/`** (описание, откат, команда Playwright). |
 | [**`OBSHEE_CONTENT_SNAPSHOT.md`** (контент)](../../content/repo_docs/OBSHEE_CONTENT_SNAPSHOT.md) | Снимок **контента** раздела «Общее» (файлы статей, оглавление, PDF-эталон) в **`content/repo_docs/`**. |
 
-Подробнее о запуске и контенте — [**`../README.md`**](../README.md). PDF-сервер — [**`../pdf-server/README.md`**](../pdf-server/README.md).
+Подробнее о запуске и контенте — [**`../README.md`**](../README.md). Индекс утилит **`engine/scripts/`** — [**`../scripts/README.md`**](../scripts/README.md). PDF-сервер — [**`../pdf-server/README.md`**](../pdf-server/README.md).

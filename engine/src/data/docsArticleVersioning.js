@@ -16,7 +16,8 @@ export const DOCS_ARTICLE_VERSION_HISTORY_BY_SLUG = {}
 
 /**
  * Для версий старше актуальной: явный allowlist статей, для которых есть снимок в
- * public/previous_versions/{cloud|mobile}/<versionId>/0_docs/…/articles/*.md
+ * content/previous_versions/{cloud|mobile}/<versionId>/0_docs/…/articles/*.md
+ * (в dev/build копируется в public/previous_versions — см. ensure-public-assets.cjs).
  * и иллюстрации в …/images/<slug_статьи>/ (как в сабмодуле content).
  * Когда появится полный снимок релиза — заменяется логикой «все пути из манифеста».
  * @type {Record<string, Set<string>>}

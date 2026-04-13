@@ -88,7 +88,8 @@ function walkDir(d, rel = '') {
         (ent.name === 'docs' ||
           ent.name === 'references' ||
           ent.name === 'repo_docs' ||
-          ent.name === 'repo-docs')
+          ent.name === 'repo-docs' ||
+          ent.name === 'previous_versions')
       )
         continue
       walkDir(p, r)
