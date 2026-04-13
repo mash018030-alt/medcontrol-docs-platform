@@ -7,7 +7,7 @@
  *   node scripts/html-to-md.cjs admin      — раздел «Admin» (2. Администрирование)
  *   node scripts/html-to-md.cjs obshee    — раздел «Общее» (1. Общее. MC Cloud), без титула/содержания/аннотации/рекомендации
  *   node scripts/html-to-md.cjs medkabinet — раздел «Медкабинет» (источник: public/content/references/manuals/medkabinet-extract)
- *   node scripts/html-to-md.cjs moblie   — MC Mobile «Работа с ПАК» (источник: content/references/manuals/Moblie/extract)
+ *   node scripts/html-to-md.cjs moblie   — MC Mobile «Работа с ПАК» → `0_docs/1_Moblie/rabota_s_pak/` (источник: content/references/manuals/Moblie/extract)
  *
  * Исходники HTML лежат в content/references/ (корень репозитория).
  */
@@ -59,9 +59,9 @@ const config = isAdmin
   ? {
       INPUT_HTML: path.join(REF_ROOT, 'manuals/Moblie/extract/1..MCMoblie..html'),
       INPUT_IMAGES: path.join(REF_ROOT, 'manuals/Moblie/extract/images'),
-      OUTPUT_MD: path.join(CONTENT_ROOT, '0_docs/1_Moblie/articles/rabota_s_pak/_import_source.md'),
-      OUTPUT_IMAGES: path.join(CONTENT_ROOT, '0_docs/1_Moblie/images/rabota_s_pak'),
-      IMAGE_URL_PREFIX: '/content/0_docs/1_Moblie/images/rabota_s_pak',
+      OUTPUT_MD: path.join(CONTENT_ROOT, '0_docs/1_Moblie/rabota_s_pak/articles/_import_source.md'),
+      OUTPUT_IMAGES: path.join(CONTENT_ROOT, '0_docs/1_Moblie/rabota_s_pak/images'),
+      IMAGE_URL_PREFIX: '/content/0_docs/1_Moblie/rabota_s_pak/images',
       TITLE: 'Работа с ПАК. MC Mobile. Руководство пользователя',
       SKIP_UNTIL: null,
     }
@@ -139,6 +139,9 @@ function formatMoblieGoogleDocsMarkdown(md) {
   s = s.replace(/ПАК([А-ЯЁ][а-яё]{2,})/g, 'ПАК\n\n$1')
   /* «ПАКВ правом» — заглавная «В» и пробел после аббревиатуры */
   s = s.replace(/ПАК(В правом)/g, 'ПАК\n\n$1')
+
+  /* «СМКПосле», «СМКДля» — как у ПАК: аббревиатура + слово с заглавной */
+  s = s.replace(/СМК([А-ЯЁ][а-яё]{2,})/g, 'СМК\n\n$1')
 
   /* «### НастольныйНастольный», «### ТалонТалон» — дубль слова без пробела */
   s = s.replace(/([А-ЯЁа-яёA-Za-z-]{3,})\1(?=[А-ЯЁа-яё\s(«])/g, '$1\n\n$1')

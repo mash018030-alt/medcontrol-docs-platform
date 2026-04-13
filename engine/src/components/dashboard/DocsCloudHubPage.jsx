@@ -1,20 +1,33 @@
-import { Link } from 'react-router-dom'
-import { DOCS_DASHBOARD_PATH } from '../../constants/docsRoutes.js'
-import SearchBar from './SearchBar'
-import DocsDashboardGrid from './DocsDashboardGrid'
+import { useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import { docsDashboardSections } from '../../data/docsDashboardSections'
+import { getDocsNavSearchSuffix } from '../../utils/docsVersionNav'
+import SectionArticleNavList from '../SectionArticleNavList'
 
-/** Хаб MC Cloud: поиск и карточки разделов (глоссарий, общее, …). */
+/**
+ * Хаб MC Cloud: дерево в сайдбаре + список пяти разделов со ссылками (как на разводящей раздела).
+ */
 export default function DocsCloudHubPage() {
+  const location = useLocation()
+  const navSearchSuffix = getDocsNavSearchSuffix(location.search)
+  const sectionNodes = useMemo(
+    () => docsDashboardSections.map((s) => ({ title: s.title, path: s.sectionPath })),
+    [],
+  )
+
   return (
-    <div className="docs-dashboard docs-dashboard--home">
-      <p className="docs-dashboard-cloud-hub__back">
-        <Link to={DOCS_DASHBOARD_PATH} className="docs-dashboard-cloud-hub__back-link">
-          ← Выбор продукта
-        </Link>
-      </p>
-      <h1 className="docs-dashboard-page-title">MC Cloud</h1>
-      <SearchBar />
-      <DocsDashboardGrid />
-    </div>
+    <article className="docs-article">
+      <div className="docs-article-body">
+        <h1 className="docs-dashboard-page-title">MC Cloud</h1>
+        <p className="docs-dashboard-product-picker__lead">
+          Перейдите в нужный раздел по ссылке ниже или выберите его в меню слева.
+        </p>
+        <SectionArticleNavList
+          nodes={sectionNodes}
+          navSearchSuffix={navSearchSuffix}
+          ariaLabel="Разделы документации MC Cloud"
+        />
+      </div>
+    </article>
   )
 }

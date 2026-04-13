@@ -12,6 +12,7 @@
 |------|------------|
 | [repo_docs/REPO_STRUCTURE.md](repo_docs/REPO_STRUCTURE.md) | **Словарь имён, этапы 1–3, с чего начать** (каркас `docs/`/`news/`, затем раздел «Администрирование» и остальные по шаблону) |
 | [repo_docs/izobrazheniya_v_statyah.md](repo_docs/izobrazheniya_v_statyah.md) | **Скриншоты в статьях:** пути `/content/…`, имена файлов, ширина на странице, списки в markdown, PDF |
+| [repo_docs/DOCUMENTATION-CLOUD-HUB-SNAPSHOT.md](repo_docs/DOCUMENTATION-CLOUD-HUB-SNAPSHOT.md) | **Снимок страницы** `/documentation/cloud` (текст + PNG в `repo_docs/snapshots/`, откат по git/описанию) |
 | [repo_docs/REFERENCES.md](repo_docs/REFERENCES.md) | **Каталог `references/`:** PDF, экспорты руководств, палитра в `docs-brand/`, скрипт HTML→MD (не страницы сайта) |
 | [repo_docs/OBSHEE_CONTENT_SNAPSHOT.md](repo_docs/OBSHEE_CONTENT_SNAPSHOT.md) | Снимок структуры контента раздела «Общее» и связь с разводящей в движке |
 | [references/README.md](references/README.md) | Краткий указатель: куда смотреть описание папки `references/` |

@@ -183,6 +183,7 @@ async function runArticlePdfExportHtml2Pdf(rootEl, { filename }) {
             'tr',
             '.docs-important',
             '.docs-note',
+            '.docs-draft-highlight',
             'sup.docs-fnref',
           ],
         },

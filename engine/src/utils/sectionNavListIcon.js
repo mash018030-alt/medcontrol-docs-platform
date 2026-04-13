@@ -15,6 +15,17 @@ import {
   ClipboardList,
   UserCircle,
   Wrench,
+  LayoutDashboard,
+  Activity,
+  Thermometer,
+  SlidersHorizontal,
+  Settings,
+  LayoutGrid,
+  ListChecks,
+  ListOrdered,
+  FileCheck,
+  RefreshCw,
+  Video,
 } from 'lucide-react'
 
 /** @param {string} path */
@@ -30,6 +41,27 @@ function lo(path) {
 export function resolveSectionNavListIcon(path, hasChildren) {
   if (hasChildren) return Folder
   const s = lo(path)
+  /* MC Mobile — руководство по ПАК: уникальные иконки по slug (до общих правил `_pak` / `osmotr`). */
+  if (/\/rabota_s_pak\/articles\//.test(s)) {
+    if (s.endsWith('articles/00_main')) return BookOpen
+    if (s.includes('01_pak_i_ego_vidy')) return Monitor
+    if (s.includes('02_usloviya_ekspluatacii_pak')) return Thermometer
+    if (s.includes('03_rezhimy_ispolzovaniya_pak')) return SlidersHorizontal
+    if (s.includes('04_nastroyka_pak')) return Settings
+    if (s.includes('05_vhod_na_pak')) return KeyRound
+    if (s.includes('06_razdely_pak')) return LayoutGrid
+    if (s.includes('07_osmotry_na_pak')) return Stethoscope
+    if (s.includes('08_pravila_prohozhdeniya_osmotra')) return ListChecks
+    if (s.includes('09_process_prohozhdeniya_osmotra')) return ListOrdered
+    if (s.includes('10_rezultat_osmotra')) return FileCheck
+    if (s.includes('11_serii_osmotrov')) return RefreshCw
+    if (s.includes('12_onlayn_osmotry')) return Video
+    if (s.includes('13_chastye_voprosy')) return HelpCircle
+  }
+  /* Корни верхних разделов MC Cloud на разводящей / хабе — не оставлять все на FileText */
+  if (/1_obshee\/articles\/00_main$/.test(s)) return LayoutDashboard
+  if (/2_admin\/articles\/00_main$/.test(s)) return Shield
+  if (/4_medadmin\/articles\/00_main$/.test(s)) return Activity
   if (/avtorizac|podgotovka.*avtoriz|podgotovka[_-]i[_-]avtoriz/.test(s)) return KeyRound
   if (/termin|glossariy|sokrashch/.test(s)) return BookOpen
   if (/normativ/.test(s)) return BookOpen

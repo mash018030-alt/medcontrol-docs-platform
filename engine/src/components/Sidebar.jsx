@@ -7,7 +7,7 @@ import DocsBackLink from './DocsBackLink'
 
 function slugFromPathname(pathname) {
   const s = pathname.replace(/^\//, '').replace(/\/$/, '')
-  if (s === 'search' || s === 'documentation' || s.startsWith('documentation/') || s === 'scenarios') return ''
+  if (s === 'search' || s === 'documentation' || s === 'scenarios') return ''
   return s
 }
 
@@ -18,7 +18,8 @@ function NavBranch({ item, depth, expanded, slug, toggle, ensureExpanded, onSame
   const rowActive =
     slug === item.path || (depth === 0 && hasChildren && navSubtreeContains(item, slug))
   /* Заглавная страница раздела (сетка карточек), не подстатья — светлая плашка в меню */
-  const sectionLandingHighlight = rowActive && depth === 0 && slug === item.path
+  const sectionLandingHighlight =
+    rowActive && slug === item.path && item.children?.length && (depth === 0 || depth === 1)
 
   const baseLinkClass = `docs-nav-link${depth === 0 ? ' docs-nav-section' : ''}${
     hasChildren ? ' docs-nav-subsection' : ''

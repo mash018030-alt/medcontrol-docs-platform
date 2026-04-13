@@ -203,6 +203,12 @@ alwaysApply: true
 
 То же правило для `content/**/*.md`, включая **Новости** (`News/*.md`).
 
+### Автопроверка и правило для агента по `content/`
+
+- Регламент для авторов MedControl: **`content/repo_docs/MARKDOWN-HORIZONTAL-RULES.md`**. Скрипт проверки — **`content/scripts/check-md-horizontal-rules.mjs`** (не в `engine/`: это правила оформления контента).
+- После **существенных** правок markdown в документации: из корня репо **`node content/scripts/check-md-horizontal-rules.mjs`** или из **`engine/`** — **`npm run check:md-rules`** (обёртка на тот же файл). Исправить нарушения до сдачи задачи.
+- При работе с файлами под `content/**/*.md` подключается узкое правило **`.cursor/rules/docs-horizontal-lines-content.mdc`** (чек-лист).
+
 <!-- источник: docs-list-indentation.mdc -->
 ## Списки в документации
 

@@ -115,6 +115,4 @@
 3.  Кнопка «Добавить замечания» – позволяет внести комментарии к текущей (открытой) попытке.
 ![Серия осмотров: переключение попыток](/content/0_docs/0_Cloud/3_medkabinet/images/03_rabota_v_medkabinete/10_seriya_osmotrov_kartochka_popitki.png)
 
----
-
 Порядок и интерфейс вынесения заключения по осмотру описаны в статье [Вынесение заключения по осмотру](/0_docs/0_Cloud/3_medkabinet/articles/04_vynesenie_zaklyucheniya_po_osmotru).

@@ -11,9 +11,6 @@ export default function DocsProductPickerPage() {
   return (
     <div className="docs-dashboard docs-dashboard--home docs-dashboard--product-picker">
       <h1 className="docs-dashboard-page-title">Документация</h1>
-      <p className="docs-dashboard-product-picker__lead">
-        Выберите продукт: в MC Cloud собрана текущая веб-документация платформы.
-      </p>
       <div className="docs-dashboard-product-picker__grid">
         <Link
           to={DOCUMENTATION_MC_CLOUD_HUB_PATH}

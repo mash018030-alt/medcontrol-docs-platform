@@ -5,7 +5,7 @@ export default function PlatformHomePage() {
     <div className="docs-platform-home">
       <div className="docs-platform-home__inner">
         <p className="docs-platform-home__eyebrow">Платформа</p>
-        <h1 className="docs-platform-home__title">Документация для продуктов</h1>
+        <h1 className="docs-platform-home__title">Документация для MedControl и SafeMobile</h1>
         <p className="docs-platform-home__lead">
           Этот сайт собран на универсальном движке: один интерфейс для справки, новостей релизов и поиска. Переход к
           продуктам — через переключатель в шапке; при подключении контента появятся отдельные разделы.

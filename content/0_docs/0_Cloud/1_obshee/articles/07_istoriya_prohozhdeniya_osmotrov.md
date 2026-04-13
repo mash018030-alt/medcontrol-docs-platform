@@ -22,5 +22,3 @@
 9.  История обработки – временные метки регистрации и обработки данных осмотра.
 
 ![История осмотров: дата и вид осмотра, медработник, документы, история обработки](/content/0_docs/0_Cloud/1_obshee/images/07_istoriya_prohozhdeniya_osmotrov/02_istoriya_osmotrov_data_i_vid_osmotra_medra.png)
-
----

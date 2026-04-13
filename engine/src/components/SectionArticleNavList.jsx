@@ -2,10 +2,14 @@ import { Link } from 'react-router-dom'
 import { resolveSectionNavListIcon } from '../utils/sectionNavListIcon'
 
 /** Только прямые темы раздела (без подстатей на разводящей). */
-export default function SectionArticleNavList({ nodes, navSearchSuffix = '' }) {
+export default function SectionArticleNavList({
+  nodes,
+  navSearchSuffix = '',
+  ariaLabel = 'Статьи раздела',
+}) {
   if (!nodes?.length) return null
   return (
-    <nav className="docs-section-landing-nav" aria-label="Статьи раздела">
+    <nav className="docs-section-landing-nav" aria-label={ariaLabel}>
       <ul className="docs-section-landing-nav-list">
         {nodes.map((node) => {
           const hasChildren = node.children?.length > 0

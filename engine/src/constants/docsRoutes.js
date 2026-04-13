@@ -4,11 +4,17 @@
  */
 export const DOCS_DASHBOARD_PATH = '/documentation'
 
-/** Все текущие статьи MC Cloud (карточки разделов + поиск). */
-export const DOCUMENTATION_MC_CLOUD_HUB_PATH = '/documentation/cloud'
+/** Slug маршрута хаба MC Cloud (совпадает с `path` узла в `navTree`, без ведущего `/`). */
+export const DOCUMENTATION_MC_CLOUD_NAV_SLUG = 'documentation/cloud'
 
-/** Документация MC Mobile (хаб + статьи под `0_docs/1_Moblie/`). */
-export const DOCUMENTATION_MC_MOBILE_HUB_PATH = '/documentation/mobile'
+/** Хаб MC Cloud: дерево разделов слева + вводная страница (без карточного дашборда). */
+export const DOCUMENTATION_MC_CLOUD_HUB_PATH = `/${DOCUMENTATION_MC_CLOUD_NAV_SLUG}`
+
+/** Slug маршрута хаба MC Mobile (как {@link DOCUMENTATION_MC_CLOUD_NAV_SLUG}; не путь к `.md`). */
+export const DOCUMENTATION_MC_MOBILE_NAV_SLUG = 'documentation/mobile'
+
+/** Хаб MC Mobile: дерево слева + список подстатей со ссылками. */
+export const DOCUMENTATION_MC_MOBILE_HUB_PATH = `/${DOCUMENTATION_MC_MOBILE_NAV_SLUG}`
 
 /** Частые сценарии (пока заглушка). */
 export const SCENARIOS_PATH = '/scenarios'
@@ -21,8 +27,6 @@ export function isDocsTreelessHubPath(pathname) {
   const n = (pathname || '').replace(/\/+$/, '') || '/'
   return (
     n === DOCS_DASHBOARD_PATH ||
-    n === DOCUMENTATION_MC_CLOUD_HUB_PATH ||
-    n === DOCUMENTATION_MC_MOBILE_HUB_PATH ||
     n === SCENARIOS_PATH ||
     n === '/search' ||
     n === '/section-pdf-bundle'

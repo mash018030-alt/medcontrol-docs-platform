@@ -1,10 +1,32 @@
-import { DOCS_DASHBOARD_PATH } from '../constants/docsRoutes.js'
+import {
+  DOCS_DASHBOARD_PATH,
+  DOCUMENTATION_MC_CLOUD_NAV_SLUG,
+  DOCUMENTATION_MC_MOBILE_NAV_SLUG,
+} from '../constants/docsRoutes.js'
 import { navTree, navSubtreeContains } from '../data/nav'
 
-/** Верхнеуровневый узел раздела (например obshee/user-guide), в который входит slug. */
+/**
+ * «Корень раздела» для кнопки «назад»: при обёртке MC Cloud — первый реальный раздел
+ * (Глоссарий, Общее, …), а не узел-хаб без статей.
+ */
 export function findTopSectionNodeForSlug(slug) {
   for (const top of navTree) {
-    if (top.path === slug || navSubtreeContains(top, slug)) return top
+    if (top.path === slug || navSubtreeContains(top, slug)) {
+      if (top.path === DOCUMENTATION_MC_CLOUD_NAV_SLUG && top.children?.length) {
+        for (const sub of top.children) {
+          if (sub.path === slug || navSubtreeContains(sub, slug)) return sub
+        }
+      }
+      if (
+        top.path === DOCUMENTATION_MC_MOBILE_NAV_SLUG &&
+        top.children?.length &&
+        top.path !== slug &&
+        top.children.some((c) => c.path === slug || navSubtreeContains(c, slug))
+      ) {
+        return top
+      }
+      return top
+    }
   }
   return null
 }

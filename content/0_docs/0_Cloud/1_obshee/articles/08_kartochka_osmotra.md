@@ -143,5 +143,3 @@
 3.  Нажать «Распечатать».
 
     ![Шаг 3: нажать «Распечатать»](/content/0_docs/0_Cloud/1_obshee/images/08_kartochka_osmotra/16_shag_3_nazhat_raspechatat.png)
-
----

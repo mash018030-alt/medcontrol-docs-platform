@@ -45,3 +45,7 @@ jobs:
       - name: Контент ↔ nav и внутренние ссылки
         working-directory: engine
         run: node scripts/check-internal-links.mjs
+
+      # Регламент контента (не движок): см. content/repo_docs/MARKDOWN-HORIZONTAL-RULES.md
+      - name: Markdown — горизонтальные линии (документация)
+        run: node content/scripts/check-md-horizontal-rules.mjs

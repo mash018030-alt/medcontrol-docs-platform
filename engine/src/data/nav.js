@@ -1,7 +1,15 @@
 // Древовидная структура документации для левого меню
 // path — путь для роута и загрузки файла (без .md), совпадает с content/<path>.md и URL /content/<path>.md
 
-const MC_MOBILE_PAK_BASE = '0_docs/1_Moblie/articles/rabota_s_pak'
+import {
+  DOCUMENTATION_MC_CLOUD_NAV_SLUG,
+  DOCUMENTATION_MC_MOBILE_NAV_SLUG,
+} from '../constants/docsRoutes.js'
+
+const MC_MOBILE_PAK_BASE = '0_docs/1_Moblie/rabota_s_pak/articles'
+
+/** Разводящая «Работа с ПАК» — тот же уровень, что `…/1_obshee/articles/00_main` у MC Cloud. */
+export const MC_MOBILE_PAK_MAIN_SLUG = `${MC_MOBILE_PAK_BASE}/00_main`
 
 /** Подстатьи руководства по работе с ПАК (MC Mobile). */
 export const mcMobilePakArticles = [
@@ -20,7 +28,12 @@ export const mcMobilePakArticles = [
   { title: 'Частые вопросы', path: `${MC_MOBILE_PAK_BASE}/13_chastye_voprosy` },
 ]
 
-export const navTree = [
+/** Дети узла «MC Mobile» в сайдбаре: корень раздела «Работа с ПАК» и подстатьи (как у разделов MC Cloud). */
+export const mcMobileNavChildren = [
+  { title: 'Работа с ПАК', path: MC_MOBILE_PAK_MAIN_SLUG, children: mcMobilePakArticles },
+]
+
+const navTreeMcCloudChildren = [
   {
     title: 'Глоссарий',
     path: '0_docs/0_Cloud/0_glossariy/user_guide',
@@ -146,17 +159,70 @@ export const navTree = [
       { title: 'Управление сменой медработника', path: '0_docs/0_Cloud/4_medadmin/articles/05_upravlenie_smenoy_medrabotnika' },
     ],
   },
+]
+
+export const navTree = [
+  {
+    title: 'MC Cloud',
+    path: DOCUMENTATION_MC_CLOUD_NAV_SLUG,
+    children: navTreeMcCloudChildren,
+  },
   {
     title: 'MC Mobile',
-    path: '0_docs/1_Moblie/articles/00_main',
-    children: mcMobilePakArticles,
+    path: DOCUMENTATION_MC_MOBILE_NAV_SLUG,
+    children: mcMobileNavChildren,
   },
 ]
 
-/** Заглавные страницы верхних разделов (сетка карточек): те же пути, что у корней navTree с подстатьями */
-export const docsTopSectionLandingPaths = new Set(
-  navTree.filter((n) => n.children?.length).map((n) => n.path),
-)
+/** Пути узлов с детьми (кроме синтетического хаба MC Cloud) — вспомогательный набор */
+function collectNavPathsWithChildren(nodes, out) {
+  for (const n of nodes) {
+    if (n.children?.length) {
+      if (n.path !== DOCUMENTATION_MC_CLOUD_NAV_SLUG && n.path !== DOCUMENTATION_MC_MOBILE_NAV_SLUG) {
+        out.add(n.path)
+      }
+      collectNavPathsWithChildren(n.children, out)
+    }
+  }
+}
+
+const _docsTopSectionLandingPaths = new Set()
+collectNavPathsWithChildren(navTree, _docsTopSectionLandingPaths)
+export const docsTopSectionLandingPaths = _docsTopSectionLandingPaths
+
+/** Узел дерева по path (любая глубина). */
+export function findNavNodeByPath(path) {
+  function walk(nodes) {
+    for (const n of nodes) {
+      if (n.path === path) return n
+      if (n.children?.length) {
+        const hit = walk(n.children)
+        if (hit) return hit
+      }
+    }
+    return null
+  }
+  return walk(navTree)
+}
+
+/**
+ * Страницы, где Article показывает только список детей из nav (`SectionArticleNavList`),
+ * без основного тела из `.md`. Совпадает с смыслом «корень раздела» в поиске (`docSearch`).
+ * Не считать сюда родительские статьи с подстатьями (напр. `…/02_osmotry`, `…/01_polzovateli_00`).
+ */
+function isNavOnlySectionLandingSlug(slug) {
+  if (!slug) return false
+  if (/\/user_guide$/.test(slug)) return true
+  return slug.endsWith('/00_main')
+}
+
+/** Разводящая раздела: узел с детьми и slug из {@link isNavOnlySectionLandingSlug}. */
+export function findLandingSectionForSlug(slug) {
+  const node = findNavNodeByPath(slug)
+  if (!node?.children?.length) return null
+  if (!isNavOnlySectionLandingSlug(slug)) return null
+  return node
+}
 
 // Плоский список всех статей для «Предыдущая / Следующая»
 export const flatArticles = [
@@ -224,7 +290,8 @@ export const flatArticles = [
   { title: 'Переформирование документа', path: '0_docs/0_Cloud/4_medadmin/articles/03_pereformirovanie_dokumenta' },
   { title: 'Статистика смен медработника', path: '0_docs/0_Cloud/4_medadmin/articles/04_statistika_smen_medrabotnika' },
   { title: 'Управление сменой медработника', path: '0_docs/0_Cloud/4_medadmin/articles/05_upravlenie_smenoy_medrabotnika' },
-  { title: 'MC Mobile', path: '0_docs/1_Moblie/articles/00_main' },
+  { title: 'MC Mobile', path: DOCUMENTATION_MC_MOBILE_NAV_SLUG },
+  { title: 'Работа с ПАК', path: MC_MOBILE_PAK_MAIN_SLUG },
   ...mcMobilePakArticles,
 ]
 
@@ -271,7 +338,7 @@ export function navSubtreeContains(item, slug) {
 /** Статья принадлежит дереву раздела (корень — путь корневого узла в navTree). */
 export function articleUnderSectionRoot(articlePath, sectionRootPath) {
   if (!articlePath || !sectionRootPath) return false
-  const root = navTree.find((n) => n.path === sectionRootPath)
+  const root = findNavNodeByPath(sectionRootPath)
   if (!root) return false
   return navSubtreeContains(root, articlePath)
 }

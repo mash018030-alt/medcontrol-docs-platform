@@ -3,7 +3,7 @@ import { useLocation, useNavigate, Link, useSearchParams, Navigate } from 'react
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { docsMarkdownRehypePlugins } from '../docsMarkdownRehypePlugins'
-import { flatArticles, navTree } from '../data/nav'
+import { flatArticles, findLandingSectionForSlug } from '../data/nav'
 import { resolveArticleSlugRedirect } from '../data/articlePathRedirects'
 import { buildSectionBundlePrintUrl, runArticlePdfExport, runPdfFromPrintUrl } from '../utils/runArticlePdfExport'
 import { getDashboardSectionMeta } from '../data/docsDashboardSections'
@@ -66,7 +66,7 @@ function ArticleContent({ slug, isMcPdf }) {
   const navigate = useNavigate()
   const docVersionId = resolveDocsVersionIdFromSearch(location.search)
   const navSearchSuffix = getDocsNavSearchSuffix(location.search)
-  const landingSection = navTree.find((item) => item.path === slug && item.children?.length)
+  const landingSection = findLandingSectionForSlug(slug)
   const landingDashboardMeta = landingSection ? getDashboardSectionMeta(landingSection.path) : null
   const [md, setMd] = useState('')
   const [lastUpdated, setLastUpdated] = useState(null)

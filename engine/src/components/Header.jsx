@@ -1,11 +1,5 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import {
-  DOCS_DASHBOARD_PATH,
-  DOCUMENTATION_MC_MOBILE_HUB_PATH,
-  SAFE_MOBILE_PATH,
-  SCENARIOS_PATH,
-  isDocsTreelessHubPath,
-} from '../constants/docsRoutes.js'
+import { DOCS_DASHBOARD_PATH, SAFE_MOBILE_PATH, SCENARIOS_PATH, isDocsTreelessHubPath } from '../constants/docsRoutes.js'
 import { useDocsLayout } from '../context/DocsLayoutContext'
 import { useGlobalSearchOverlay } from '../context/GlobalSearchOverlayContext'
 import { NEWS_ROOT_SLUG } from '../data/fetchNewsTree'
@@ -41,7 +35,6 @@ export default function Header() {
     pathNorm !== '/' &&
     pathNorm !== SAFE_MOBILE_PATH &&
     pathNorm !== DOCS_DASHBOARD_PATH &&
-    pathNorm !== DOCUMENTATION_MC_MOBILE_HUB_PATH &&
     pathNorm !== SCENARIOS_PATH &&
     pathNorm !== '/search'
 
@@ -85,7 +78,7 @@ export default function Header() {
                 if (pathNorm === SAFE_MOBILE_PATH) e.preventDefault()
               }}
             >
-              Safe Mobile
+              SafeMobile
             </Link>
             <Link to={DOCS_DASHBOARD_PATH} className="docs-header-tab">
               MedControl

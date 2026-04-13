@@ -1,19 +1,22 @@
 /**
- * Разбиение монолита «Работа с ПАК» на подстатьи в `articles/rabota_s_pak/`.
- * Источник: `01_rabota_s_pak.md` (если есть) или `rabota_s_pak/_import_source.md`.
+ * Разбиение монолита «Работа с ПАК» на подстатьи в `0_docs/1_Moblie/rabota_s_pak/articles/`.
+ * Источник: `01_rabota_s_pak.md` (если есть) или `_import_source.md` в том же каталоге.
  * Запуск из корня репозитория: node engine/scripts/split-mc-mobile-pak.mjs
  */
 import fs from 'node:fs'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '../..')
-const outDir = path.join(root, 'content/0_docs/1_Moblie/articles/rabota_s_pak')
-const legacySrc = path.join(root, 'content/0_docs/1_Moblie/articles/01_rabota_s_pak.md')
+const outDir = path.join(root, 'content/0_docs/1_Moblie/rabota_s_pak/articles')
+const legacySrc = path.join(root, 'content/0_docs/1_Moblie/rabota_s_pak/articles/01_rabota_s_pak.md')
 const importSrc = path.join(outDir, '_import_source.md')
 const src = fs.existsSync(legacySrc) ? legacySrc : importSrc
 
 const imgOld = '/content/0_docs/1_Moblie/images/01_rabota_s_pak/'
-const imgNew = '/content/0_docs/1_Moblie/images/rabota_s_pak/'
+const imgNew = '/content/0_docs/1_Moblie/rabota_s_pak/images/'
+/** Абсолютный каталог иллюстраций «Работа с ПАК»; внутри — подпапки по имени статьи (`01_pak_i_ego_vidy`, …). */
+const mobliePakImagesDir = path.join(root, 'content/0_docs/1_Moblie/rabota_s_pak/images')
+const mobliePakImageUrlPrefix = '/content/0_docs/1_Moblie/rabota_s_pak/images/'
 
 const markers = [
   '# УСЛОВИЯ ЭКСПЛУАТАЦИИ ПАК',
@@ -116,6 +119,26 @@ for (let i = 0; i < 13; i++) {
     }
     out += footnoteBlock
   }
+
+  const stem = chapters[i].file.replace(/\.md$/u, '')
+  const chapterImgDir = path.join(mobliePakImagesDir, stem)
+  const flatImageRe = new RegExp(
+    `${mobliePakImageUrlPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(image\\d+\\.png)`,
+    'gu',
+  )
+  const imageNames = new Set()
+  for (const m of out.matchAll(flatImageRe)) imageNames.add(m[1])
+  if (imageNames.size > 0) {
+    fs.mkdirSync(chapterImgDir, { recursive: true })
+    for (const fn of imageNames) {
+      const from = path.join(mobliePakImagesDir, fn)
+      const to = path.join(chapterImgDir, fn)
+      if (fs.existsSync(from)) fs.renameSync(from, to)
+      else if (!fs.existsSync(to)) console.warn('Нет файла иллюстрации:', fn, '→ глава', stem)
+    }
+    out = out.replaceAll(mobliePakImageUrlPrefix, `${mobliePakImageUrlPrefix}${stem}/`)
+  }
+
   fs.writeFileSync(path.join(outDir, chapters[i].file), `${out}\n`, 'utf8')
 }
 

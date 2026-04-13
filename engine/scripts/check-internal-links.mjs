@@ -16,6 +16,14 @@ if (bracketStart < 0 || bracketEnd < 0) throw new Error('flatArticles array boun
 const arr = navSrc.slice(bracketStart, bracketEnd + 2)
 const flatArticles = [...arr.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1])
 const docSet = new Set(flatArticles)
+/* `flatArticles` содержит `...mcMobilePakArticles` — статические пути с шаблонной строкой вынесены в отдельный массив */
+const mcMobileBase = navSrc.match(/const MC_MOBILE_PAK_BASE = '([^']+)'/)
+if (mcMobileBase) {
+  const b = mcMobileBase[1]
+  for (const m of navSrc.matchAll(/path:\s*`\$\{MC_MOBILE_PAK_BASE\}\/([^`]+)`/g)) {
+    docSet.add(`${b}/${m[1]}`)
+  }
+}
 
 const contentRoot = path.join(root, '..', 'content')
 const newsTreePath = fs.existsSync(path.join(contentRoot, '1_news/news_tree.json'))

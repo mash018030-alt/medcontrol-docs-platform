@@ -13,6 +13,7 @@
     "build": "vite build",
     "build:gh-pages": "vite build --base /medcontrol-docs-platform/",
     "lint": "eslint .",
+    "check:md-rules": "node ../content/scripts/check-md-horizontal-rules.mjs",
     "preview": "vite preview",
     "convert:html": "node scripts/html-to-md.cjs",
     "convert:news": "node scripts/news-html-to-md.cjs"

@@ -8,28 +8,28 @@
 2.  Переместить выключатель на корпусе в положение «Вкл».
 3.  На левой стороне корпуса найти небольшое отверстие. Взять тонкий предмет, например, скрепку, вставить в отверстие и удерживать его до появления логотипа загрузки на экране (10-15 сек). После этого начнётся загрузка системы.
 
-![image60.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image60.png)Примечание: символ молнии на экране означает, что батарея ПАК разряжена. В этом случае нужно на время оставить ПАК подключённым к розетке – для работы рекомендуется уровень заряда не менее 10%. Проверить уровень можно коротким нажатием на кнопку включения на боковой стороне ПАК – на экране отобразится индикатор батареи.
+![01_nizkiy_zaryad_molniya_na_ekrane.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/01_nizkiy_zaryad_molniya_na_ekrane.png)Примечание: символ молнии на экране означает, что батарея ПАК разряжена. В этом случае нужно на время оставить ПАК подключённым к розетке – для работы рекомендуется уровень заряда не менее 10%. Проверить уровень можно коротким нажатием на кнопку включения на боковой стороне ПАК – на экране отобразится индикатор батареи.
 
-![image4.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image4.png)
+![02_indikator_zaryada_batarei.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/02_indikator_zaryada_batarei.png)
 
 4.  Далее нужно включить СМК – нажать и удерживать кнопку питания на корпусе СМК в течение нескольких секунд. Когда индикаторы загорятся постоянным зелёным и синим светом – СМК полностью готов к работе.
 
-![image52.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image52.png)Подключить ПАК к интернету:
+![03_podklyuchenie_internet_shagi.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/03_podklyuchenie_internet_shagi.png)Подключить ПАК к интернету:
 
 5.  Провести пальцем по экрану снизу вверх для разблокировки устройства.
 6.  На рабочем столе открыть настройки – нажать на иконку шестерёнки.
 7.  В открывшихся настройках включить Wi-Fi: выбрать нужную сеть и ввести пароль.
 
-![image37.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image37.png)
+![04_wifi_vybor_seti_parol.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/04_wifi_vybor_seti_parol.png)
 
 8.  Если используется проводное подключение – вставить сетевой кабель с разъёмом RJ-45 в соответствующий порт на задней стороне ПАК. После этого устройство автоматически подключится к локальной сети.
----
-![image40.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image40.png)
+
+![05_ethernet_kabel_zadnyaya_panel.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/05_ethernet_kabel_zadnyaya_panel.png)
 
 9.  На рабочем столе ПАК открыть приложение MedControl.
 10.  После запуска приложение отобразит окно авторизации, в котором необходимо ввести свой логин и пароль и нажать кнопку «Войти». После успешного входа система готова к работе с ПАК.
 
-![image20.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image20.png)
+![06_okno_avtorizacii_login_parol.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/06_okno_avtorizacii_login_parol.png)
 
 ## Мобильный
 
@@ -38,6 +38,4 @@
 1.  Нажать и удерживать кнопку питания на корпусе СМК в течение нескольких (примерно четырех) секунд, пока прибор не включится.
 2.  Когда индикаторы СМК начнут гореть постоянным синим и зелёным светом, устройство полностью готово к работе.
 
-![image71.png](/content/0_docs/1_Moblie/images/rabota_s_pak/image71.png)
-
----
+![07_smvk_indikatory_gotovnosti.png](/content/0_docs/1_Moblie/rabota_s_pak/images/04_nastroyka_pak/07_smvk_indikatory_gotovnosti.png)

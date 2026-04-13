@@ -1,0 +1,15 @@
+# Работа с ПАК
+
+- [ПАК и его виды](/0_docs/1_Moblie/rabota_s_pak/articles/01_pak_i_ego_vidy)
+- [Условия эксплуатации ПАК](/0_docs/1_Moblie/rabota_s_pak/articles/02_usloviya_ekspluatacii_pak)
+- [Режимы использования ПАК](/0_docs/1_Moblie/rabota_s_pak/articles/03_rezhimy_ispolzovaniya_pak)
+- [Настройка ПАК](/0_docs/1_Moblie/rabota_s_pak/articles/04_nastroyka_pak)
+- [Вход на ПАК](/0_docs/1_Moblie/rabota_s_pak/articles/05_vhod_na_pak)
+- [Разделы ПАК](/0_docs/1_Moblie/rabota_s_pak/articles/06_razdely_pak)
+- [Осмотры на ПАК](/0_docs/1_Moblie/rabota_s_pak/articles/07_osmotry_na_pak)
+- [Правила прохождения осмотра](/0_docs/1_Moblie/rabota_s_pak/articles/08_pravila_prohozhdeniya_osmotra)
+- [Процесс прохождения осмотра](/0_docs/1_Moblie/rabota_s_pak/articles/09_process_prohozhdeniya_osmotra)
+- [Результат осмотра](/0_docs/1_Moblie/rabota_s_pak/articles/10_rezultat_osmotra)
+- [Серии осмотров](/0_docs/1_Moblie/rabota_s_pak/articles/11_serii_osmotrov)
+- [Онлайн-осмотры](/0_docs/1_Moblie/rabota_s_pak/articles/12_onlayn_osmotry)
+- [Частые вопросы](/0_docs/1_Moblie/rabota_s_pak/articles/13_chastye_voprosy)

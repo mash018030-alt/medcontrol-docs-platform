@@ -51,8 +51,23 @@ export const articlePathRedirects = {
   '0_docs/4_medadmin/statistika_smen_medrabotnika': '0_docs/0_Cloud/4_medadmin/articles/04_statistika_smen_medrabotnika',
   '0_docs/4_medadmin/upravlenie_smenoy_medrabotnika': '0_docs/0_Cloud/4_medadmin/articles/05_upravlenie_smenoy_medrabotnika',
 
+  /* MC Mobile: старые пути до переноса в `1_Moblie/rabota_s_pak/{articles,images}/` */
+  '0_docs/1_Moblie/articles/00_main': '0_docs/1_Moblie/rabota_s_pak/articles/00_main',
+  '0_docs/1_Moblie/articles/rabota_s_pak/01_pak_i_ego_vidy': '0_docs/1_Moblie/rabota_s_pak/articles/01_pak_i_ego_vidy',
+  '0_docs/1_Moblie/articles/rabota_s_pak/02_usloviya_ekspluatacii_pak': '0_docs/1_Moblie/rabota_s_pak/articles/02_usloviya_ekspluatacii_pak',
+  '0_docs/1_Moblie/articles/rabota_s_pak/03_rezhimy_ispolzovaniya_pak': '0_docs/1_Moblie/rabota_s_pak/articles/03_rezhimy_ispolzovaniya_pak',
+  '0_docs/1_Moblie/articles/rabota_s_pak/04_nastroyka_pak': '0_docs/1_Moblie/rabota_s_pak/articles/04_nastroyka_pak',
+  '0_docs/1_Moblie/articles/rabota_s_pak/05_vhod_na_pak': '0_docs/1_Moblie/rabota_s_pak/articles/05_vhod_na_pak',
+  '0_docs/1_Moblie/articles/rabota_s_pak/06_razdely_pak': '0_docs/1_Moblie/rabota_s_pak/articles/06_razdely_pak',
+  '0_docs/1_Moblie/articles/rabota_s_pak/07_osmotry_na_pak': '0_docs/1_Moblie/rabota_s_pak/articles/07_osmotry_na_pak',
+  '0_docs/1_Moblie/articles/rabota_s_pak/08_pravila_prohozhdeniya_osmotra': '0_docs/1_Moblie/rabota_s_pak/articles/08_pravila_prohozhdeniya_osmotra',
+  '0_docs/1_Moblie/articles/rabota_s_pak/09_process_prohozhdeniya_osmotra': '0_docs/1_Moblie/rabota_s_pak/articles/09_process_prohozhdeniya_osmotra',
+  '0_docs/1_Moblie/articles/rabota_s_pak/10_rezultat_osmotra': '0_docs/1_Moblie/rabota_s_pak/articles/10_rezultat_osmotra',
+  '0_docs/1_Moblie/articles/rabota_s_pak/11_serii_osmotrov': '0_docs/1_Moblie/rabota_s_pak/articles/11_serii_osmotrov',
+  '0_docs/1_Moblie/articles/rabota_s_pak/12_onlayn_osmotry': '0_docs/1_Moblie/rabota_s_pak/articles/12_onlayn_osmotry',
+  '0_docs/1_Moblie/articles/rabota_s_pak/13_chastye_voprosy': '0_docs/1_Moblie/rabota_s_pak/articles/13_chastye_voprosy',
   /* MC Mobile: монолит «Работа с ПАК» → первая подстатья */
-  '0_docs/1_Moblie/articles/01_rabota_s_pak': '0_docs/1_Moblie/articles/rabota_s_pak/01_pak_i_ego_vidy',
+  '0_docs/1_Moblie/articles/01_rabota_s_pak': '0_docs/1_Moblie/rabota_s_pak/articles/01_pak_i_ego_vidy',
 }
 
 /**
